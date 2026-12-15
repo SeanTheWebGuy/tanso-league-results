@@ -94,3 +94,24 @@ test('a dropped round that was missed counts as the drop', () => {
   const table = buildStandings([{ number: 1, rows: [mk(1, 1, 10)] }, { number: 2, rows: [] }, { number: 3, rows: [mk(1, 2, 6)] }], 2);
   assert.equal(table[0].total, 16);
 });
+
+// A real iRacing export (names and IDs replaced) with practice, qualifying,
+// warm-up and race sessions, lapped cars and disconnections.
+test('real iRacing export: race session, pole from qualifying, lapped cars, NC', async () => {
+  const fs = await import('node:fs');
+  const json = JSON.parse(fs.readFileSync(new URL('./fixtures/iracing-real-anonymised.json', import.meta.url)));
+  const race = parseIracingResult(json);
+  assert.equal(race.track, 'Silverstone Circuit – Grand Prix');
+  assert.equal(race.date, '2026-11-23');
+  assert.equal(race.rows.length, 14);
+  assert.equal(race.rows[0].name, 'Driver 1');
+  assert.equal(race.poleCustId, race.rows[0].custId);
+  assert.equal(race.rows[9].interval, null); // a lap down
+  assert.equal(race.rows[0].bestLap, 118.1595);
+
+  const { rows } = scoreRound(race, { points: [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], bonus: { pole: 1, fastest_lap: 1 }, min_laps_percent: 75 });
+  assert.equal(rows[0].points, 27);
+  assert.equal(rows[11].points, 4); // disconnected at 28/30 laps: still classified
+  assert.equal(rows[12].classified, false); // 21/30 laps
+  assert.equal(rows[13].points, 0);
+});
