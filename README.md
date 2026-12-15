@@ -80,7 +80,7 @@ Fix it, commit, and the site updates. Every change is in the repository history,
 
 The site will be at `https://<your-github-name>.github.io/<repository-name>/`. A custom domain can be added in **Settings → Pages**.
 
-To change colours, edit the colour lines at the top of `style.css`. To change the logo, replace `logo.png` (or point `logo:` in `league.yml` at another file).
+To change colours, edit the colour lines at the top of `style.css`. To change the logo, replace `assets/logo.png` (or point `logo:` in `league.yml` at another file).
 
 ## For developers
 

@@ -5,8 +5,8 @@
 
 name: Tanso Racing Group
 
-# Logo shown in the site header (a PNG in the top folder of the repository).
-logo: logo.png
+# Logo shown in the site header.
+logo: assets/logo.png
 
 # Points for each finishing position: 1st, 2nd, 3rd ...
 # Anyone finishing below the end of this list scores 0.

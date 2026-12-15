@@ -41,11 +41,10 @@ if (!seasonIds.length) fail('No seasons found. Create a folder in seasons/ with 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'style.css'), path.join(OUT, 'style.css'));
-if (league.logo) {
-  const logo = path.join(ROOT, league.logo);
-  if (!fs.existsSync(logo)) fail(`league.yml says the logo is "${league.logo}", but there's no file with that name.`);
-  fs.copyFileSync(logo, path.join(OUT, path.basename(league.logo)));
-  league.logo = path.basename(league.logo);
+// Images and other files in assets/ are published as they are.
+if (fs.existsSync(path.join(ROOT, 'assets'))) fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+if (league.logo && !fs.existsSync(path.join(ROOT, league.logo))) {
+  fail(`league.yml says the logo is "${league.logo}", but there's no file with that name.`);
 }
 
 const write = (rel, html) => {
