@@ -1,0 +1,25 @@
+# Season settings. Anything from league.yml can be overridden here
+# (e.g. a different points table or drop_rounds for this season).
+
+name: 2026 Season 1
+car: Mazda MX-5 Cup
+
+# The schedule, in order. Results go in results/round-01.json, round-02.json, ...
+# Track names here are what the site shows (leave one out to use the name from the iRacing file).
+rounds:
+  - track: Brands Hatch – Grand Prix
+    date: 2026-01-08
+  - track: Donington Park – Grand Prix
+    date: 2026-01-22
+  - track: Silverstone – National
+    date: 2026-02-05
+  - track: Oulton Park – International
+    date: 2026-02-19
+  - track: Snetterton – 300
+    date: 2026-03-05
+  - track: Knockhill
+    date: 2026-03-19
+  - track: Thruxton
+    date: 2026-04-02
+  - track: Brands Hatch – Indy
+    date: 2026-04-16

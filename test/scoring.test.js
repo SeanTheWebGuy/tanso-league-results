@@ -1,0 +1,96 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseIracingResult } from '../lib/iracing.js';
+import { scoreRound, buildStandings } from '../lib/scoring.js';
+
+const rules = { points: [10, 6, 4, 2, 1], bonus: { pole: 1, fastest_lap: 1, most_laps_led: 0 }, min_laps_percent: 75 };
+
+// A tiny five-car race in iRacing's export format.
+function iracing(overrides = {}) {
+  const base = [
+    { cust_id: 1, display_name: 'Alpha', starting_position: 1, laps_complete: 20, interval: 0, best_lap_time: 600000 },
+    { cust_id: 2, display_name: 'Bravo', starting_position: 0, laps_complete: 20, interval: 20000, best_lap_time: 599000 },
+    { cust_id: 3, display_name: 'Charlie', starting_position: 2, laps_complete: 20, interval: 80000, best_lap_time: 601000 },
+    { cust_id: 4, display_name: 'Delta', starting_position: 3, laps_complete: 19, interval: -1, best_lap_time: 602000 },
+    { cust_id: 5, display_name: 'Echo', starting_position: 4, laps_complete: 10, interval: -1, best_lap_time: 603000, reason_out: 'Disconnected' },
+  ].map((r, i) => ({ finish_position: i, laps_lead: i === 0 ? 20 : 0, incidents: 0, car_name: 'Test car', ...r, ...overrides[r.cust_id] }));
+  return { type: 'event_result', data: { subsession_id: 1, start_time: '2026-01-01T20:00:00Z', track: { track_name: 'Test Ring' }, session_results: [{ simsession_number: 0, simsession_type_name: 'Race', results: base }] } };
+}
+
+const score = (pens, json = iracing()) => scoreRound(parseIracingResult(json), rules, pens);
+const byName = (rows, n) => rows.find((r) => r.name === n);
+
+test('reads iRacing export: 1-based positions, seconds, pole from grid', () => {
+  const race = parseIracingResult(iracing());
+  assert.equal(race.rows[0].finish, 1);
+  assert.equal(race.rows[1].interval, 2);
+  assert.equal(race.rows[1].bestLap, 59.9);
+  assert.equal(race.poleCustId, 2);
+  assert.equal(race.track, 'Test Ring');
+});
+
+test('accepts a raw Data API response (no "data" wrapper)', () => {
+  const race = parseIracingResult(iracing().data);
+  assert.equal(race.rows.length, 5);
+});
+
+test('points by position, pole and fastest lap bonuses, NC below min distance', () => {
+  const { rows } = score([]);
+  assert.deepEqual(rows.map((r) => r.points), [10, 6 + 1 + 1, 4, 2, 0]);
+  assert.equal(byName(rows, 'Echo').classified, false);
+  assert.deepEqual(byName(rows, 'Bravo').bonuses, ['Pole', 'Fastest lap']);
+});
+
+test('time penalty reorders only cars on the same lap', () => {
+  const { rows } = score([{ round: 1, driver: 1, time: 10 }]);
+  assert.deepEqual(rows.map((r) => r.name), ['Bravo', 'Charlie', 'Alpha', 'Delta', 'Echo']);
+});
+
+test('time penalty to a lapped car with no gap gives a warning, not a crash', () => {
+  const { rows, warnings } = score([{ round: 1, driver: 'Delta', time: 5 }]);
+  assert.equal(byName(rows, 'Delta').position, 4);
+  assert.match(warnings[0], /Delta/);
+});
+
+test('disqualification moves driver to last with no points or bonuses', () => {
+  const { rows } = score([{ round: 1, driver: 'Bravo', dsq: true }]);
+  assert.equal(rows.at(-1).name, 'Bravo');
+  assert.equal(rows.at(-1).points, 0);
+  assert.equal(byName(rows, 'Charlie').points, 6);
+});
+
+test('unknown driver in a penalty produces a warning', () => {
+  const { warnings } = score([{ round: 1, driver: 'Zulu', points: 2 }]);
+  assert.equal(warnings.length, 1);
+});
+
+test('standings: drop rounds, deductions always count, countback tie-break', () => {
+  const mk = (rows) => rows.map(([custId, name, position, points, deduction = 0]) => ({ custId, name, position, points, deduction, classified: true, dsq: false }));
+  const rounds = [
+    { number: 1, rows: mk([[1, 'A', 1, 10], [2, 'B', 2, 6]]) },
+    { number: 2, rows: mk([[2, 'B', 1, 10], [1, 'A', 2, 6, 3]]) },
+    { number: 3, rows: mk([[1, 'A', 3, 1], [2, 'B', 2, 6]]) },
+  ];
+  const table = buildStandings(rounds, 2); // best 2 of 3
+  const a = table.find((d) => d.name === 'A');
+  const b = table.find((d) => d.name === 'B');
+  assert.equal(a.total, 10 + 6 - 3); // round 3 dropped, deduction from round 2 kept
+  assert.equal(a.results[3].dropped, true);
+  assert.equal(b.total, 16);
+  assert.equal(table[0].name, 'B');
+
+  // Tie on points: more wins comes first.
+  const tie = buildStandings([
+    { number: 1, rows: mk([[1, 'A', 2, 6], [2, 'B', 1, 10]]) },
+    { number: 2, rows: mk([[1, 'A', 1, 10], [2, 'B', 3, 6]]) },
+    { number: 3, rows: mk([[1, 'A', 1, 10], [2, 'B', 1, 10]]) },
+  ]);
+  assert.equal(tie[0].total, tie[1].total);
+  assert.equal(tie[0].name, 'A');
+});
+
+test('a dropped round that was missed counts as the drop', () => {
+  const mk = (custId, position, points) => ({ custId, name: 'A', position, points, deduction: 0, classified: true, dsq: false });
+  const table = buildStandings([{ number: 1, rows: [mk(1, 1, 10)] }, { number: 2, rows: [] }, { number: 3, rows: [mk(1, 2, 6)] }], 2);
+  assert.equal(table[0].total, 16);
+});
