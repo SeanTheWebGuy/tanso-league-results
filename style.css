@@ -1,28 +1,33 @@
-/* League results — change the two accent colours to match your league. */
+/* Tanso Racing Group colours, taken from the logo. */
 :root {
-  --accent: #e10600;
-  --accent-ink: #fff;
-  --bg: #f6f7f9;
+  --blue: #28279d;       /* logo lettering */
+  --blue-ink: #28279d;   /* blue used for text and links */
+  --red: #e0141e;        /* logo outline */
+  --black: #0b0b14;      /* header band */
+  --accent: var(--blue);
+  --bg: #f4f5fb;
   --panel: #fff;
-  --ink: #15171a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --gold: #fff4cc;
-  --podium: #f1f3f6;
+  --ink: #12121c;
+  --muted: #646778;
+  --line: #e3e4ee;
+  --gold: #e6e6fb;       /* race win cell: pale logo blue */
+  --podium: #f1f1f8;
   --up: #0a8a3a;
   --down: #c62828;
   --purple: #7b2cbf;
+  --display: "Exo 2", system-ui, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1115;
-    --panel: #171a20;
-    --ink: #e8eaee;
-    --muted: #9aa1ad;
-    --line: #262a33;
-    --gold: #3a3110;
-    --podium: #1e222a;
+    --blue-ink: #9d9cff;
+    --bg: #0c0c14;
+    --panel: #15151f;
+    --ink: #e9e9f2;
+    --muted: #9c9db0;
+    --line: #262636;
+    --gold: #23225e;
+    --podium: #1c1c29;
     --up: #4ade80;
     --down: #f87171;
     --purple: #c084fc;
@@ -39,26 +44,32 @@ body {
 a { color: inherit; }
 
 header.site {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem;
-  padding: .75rem 1.25rem;
-  background: var(--accent); color: var(--accent-ink);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem;
+  padding: .6rem 1.25rem;
+  background: var(--black); color: #fff;
+  border-bottom: 4px solid var(--red);
+  box-shadow: 0 2px 0 var(--blue);
 }
-.brand { font-weight: 800; font-size: 1.1rem; text-decoration: none; letter-spacing: .01em; }
+.brand { display: flex; font: italic 900 1.4rem var(--display); text-decoration: none; }
+.brand img { height: 56px; width: auto; display: block; }
 header nav { display: flex; gap: .25rem; }
 header nav a {
-  text-decoration: none; padding: .3rem .7rem; border-radius: 999px; opacity: .85;
+  text-decoration: none; padding: .35rem .85rem; border-radius: 4px; opacity: .85;
+  font: italic 700 1rem var(--display); transform: skewX(-8deg);
 }
 header nav a:hover { opacity: 1; background: rgb(255 255 255 / .15); }
-header nav a[aria-current] { opacity: 1; background: rgb(0 0 0 / .2); }
+header nav a[aria-current] { opacity: 1; background: var(--blue); box-shadow: inset 0 -2px 0 var(--red); }
 
 main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
-h1 { font-size: 1.75rem; margin: 0 0 .25rem; line-height: 1.2; }
+h1, h2 { font-family: var(--display); font-style: italic; font-weight: 800; }
+h1 { font-size: 2rem; font-weight: 900; margin: 0 0 .25rem; line-height: 1.1; }
 h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
 .sub, .note, .crumb { color: var(--muted); margin: 0 0 1rem; }
 .note { font-size: .85rem; }
 .scroll + .note { margin-top: .6rem; }
 .standings .driver { width: 35%; }
 .crumb { font-size: .85rem; margin-bottom: .25rem; }
+.crumb a, ul.seasons a { color: var(--blue-ink); }
 .empty { padding: 2rem; text-align: center; background: var(--panel); border-radius: 10px; color: var(--muted); }
 .muted { color: var(--muted); }
 
@@ -68,7 +79,8 @@ h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
   padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
   text-decoration: none;
 }
-a.card:hover { border-color: var(--accent); }
+a.card:hover { border-color: var(--blue); border-left-color: var(--red); }
+.card { border-left: 4px solid var(--blue); }
 .card .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .card strong { font-size: 1.05rem; }
 .card span:last-child { color: var(--muted); font-size: .9rem; }
@@ -80,19 +92,20 @@ tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--podium); }
 th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
 th a { text-decoration: none; }
-th a:hover { color: var(--accent); }
+th a:hover { color: var(--blue-ink); }
 .pos { width: 2.5rem; text-align: center; font-weight: 700; }
 .num, .rnd { text-align: right; }
 .rnd { text-align: center; min-width: 2.6rem; }
-.pts { text-align: right; font-weight: 800; }
+.pts { text-align: right; font: italic 800 1.05em var(--display); }
 .pts small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }
 .driver { font-weight: 600; white-space: normal; min-width: 10rem; }
 .car { color: var(--muted); font-size: .85rem; }
-td.win { background: var(--gold); font-weight: 700; }
+td.win { background: var(--gold); font-weight: 800; color: var(--blue-ink); }
 td.pod { background: var(--podium); }
 td s { color: var(--muted); }
 
-.standings tbody tr:nth-child(-n+3) .pos { color: var(--accent); }
+.standings tbody tr:nth-child(-n+3) .pos { color: var(--red); }
+.pos { font-family: var(--display); font-style: italic; }
 .chg-col { width: 2.5rem; padding-left: 0; padding-right: 0; text-align: center; }
 .chg { font-size: .72rem; font-weight: 600; }
 .chg.up { color: var(--up); }
@@ -111,7 +124,7 @@ tr.upcoming td { color: var(--muted); }
 
 .pager { display: flex; justify-content: space-between; margin-top: 1.25rem; }
 .pager a { text-decoration: none; font-weight: 600; }
-.pager a:hover { color: var(--accent); }
+.pager a:hover { color: var(--blue-ink); }
 ul.seasons { list-style: none; padding: 0; display: grid; gap: .5rem; }
 ul.seasons li { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1.1rem; }
 ul.seasons a { font-weight: 700; }
@@ -124,6 +137,8 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 2re
   h1 { font-size: 1.4rem; }
   th, td { padding: .4rem .45rem; }
   .car { display: none; }
+  .brand img { height: 44px; }
+  header.site { gap: .4rem 1rem; }
 }
 
 /* Keep the points total visible while round columns scroll on narrow screens. */
