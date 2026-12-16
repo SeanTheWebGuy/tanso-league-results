@@ -17,9 +17,8 @@ You'll get an email invitation from Pages CMS. Open the link and sign in with **
 
 The menu on the left has:
 
-- **Seasons**: each season's schedule, results files and penalties
-- **Driver names**: tidy names to show instead of iRacing's
-- **League settings**: league name, logo and points system
+- **Seasons**: each season's entry list, schedule, results files and penalties
+- **League settings**: league name, logo, points, clean race bonus and car change rule
 - **Publish site now**: only needed if an update doesn't appear
 
 ### After a race: add the results
@@ -45,11 +44,21 @@ The results page and standings update about a minute later.
 
 To remove a penalty, delete its entry and save.
 
-### Tidy up a driver's name
+### Set up the entry list
 
-iRacing adds a number when two members share a name (e.g. "Matthew Massey3"). To show something nicer, open **Driver names**, add an entry with their iRacing customer ID and the name to show, and save.
+Each season has an **Entry list** with every driver and their class (**Elite**, **PRO** or **AM**). Points are scored by position within each class, and each class has its own championship table.
 
-You can find the customer ID on the driver's iRacing profile.
+1. Open the season and go to **Entry list**.
+2. Add an entry for each driver: their name, their **iRacing customer ID** (on their iRacing profile; optional, but it makes matching certain) and their class.
+3. Click **Save**.
+
+The name you enter is the one shown on the site, so you can tidy iRacing's version (e.g. "Matthew Massey" instead of "Matthew Massey3"). If you change the name, add their iRacing ID too.
+
+A driver who races but isn't on the entry list scores no points and is listed on the checks page. Add them, save, and their points appear, including for earlier rounds.
+
+### Car changes
+
+Car changes are spotted automatically from the iRacing results. Under the current rule, each driver gets one free change in rounds 1 to 3, and any other change costs 20 points. The deduction and the reason appear on the results page. You can change the rule in **League settings**.
 
 ### Plan the season
 
@@ -101,8 +110,7 @@ npm run preview
 | Path | Purpose |
 |------|---------|
 | `league.yml` | League name, logo and scoring rules |
-| `drivers.yml` | Display names by iRacing customer ID |
-| `seasons/*.yml` | One file per season: schedule, results files, penalties |
+| `seasons/*.yml` | One file per season: entry list and classes, schedule, results files, penalties |
 | `results/` | Uploaded iRacing JSON exports |
 | `assets/` | Logos and images |
 | `.pages.yml` | Pages CMS forms ([docs](https://pagescms.org/docs/configuration/)) |
@@ -112,4 +120,4 @@ npm run preview
 | `build.js` | Reads everything above and writes `dist/`, including `checks.html` |
 | `style.css` | All styling |
 
-A season can override `points`, `bonus`, `drop_rounds` or `min_laps_percent` by adding them to its `.yml` file by hand.
+A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds` or `min_laps_percent` by adding them to its `.yml` file by hand. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.

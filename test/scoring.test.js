@@ -130,3 +130,73 @@ test('penalty names match forgivingly: case, spacing, iRacing digits, display na
   assert.equal(matchDriver(rows, 'jo bloggs2').custId, 13);
   assert.equal(matchDriver(rows, 'Nobody'), undefined);
 });
+
+// ── Classes, clean race bonus, car changes ────────────────────────
+const classRules = {
+  points: [40, 34, 30, 27],
+  bonus: {},
+  clean_bonus: { tiers: [{ seconds: 30, points: 3 }, { seconds: 60, points: 2 }], same_lap: 1, measured_from: 'race_winner' },
+  min_laps_percent: 75,
+};
+// Overall order: Alpha (Elite), Bravo (AM), Charlie (PRO), Delta (AM, lapped), Echo (not entered)
+const entries = [
+  { name: 'Alpha', iracing_id: 1, class: 'Elite' },
+  { name: 'Bravo Tidy', iracing_id: 2, class: 'AM' },
+  { name: 'Charlie', class: 'PRO' }, // no ID: matched by name
+  { name: 'Delta', iracing_id: 4, class: 'AM' },
+];
+
+test('classes: points by position within class, display names from entry list', () => {
+  const { rows, warnings } = scoreRound(parseIracingResult(iracing()), classRules, [], entries);
+  const get = (n) => rows.find((r) => r.name === n);
+  assert.equal(get('Alpha').classPosition, 1);
+  assert.equal(get('Bravo Tidy').classPosition, 1); // first AM home, 2nd overall
+  assert.equal(get('Bravo Tidy').racePoints, 40);
+  assert.equal(get('Charlie').racePoints, 40);
+  assert.equal(get('Delta').classPosition, 2);
+  assert.equal(get('Delta').racePoints, 34);
+  assert.equal(get('Echo').racePoints, 0);
+  assert.ok(warnings.some((w) => /Echo.*isn't on the entry list/.test(w)));
+});
+
+test('clean race bonus: 0 incidents, tiers by gap to race winner, same lap only', () => {
+  // gaps: Alpha 0s, Bravo 2s, Charlie 8s; Delta a lap down. Give Charlie a 25s penalty -> 33s gap.
+  const json = iracing({ 3: { incidents: 0 }, 4: { incidents: 0 }, 2: { incidents: 4 } });
+  const { rows } = scoreRound(parseIracingResult(json), classRules, [{ round: 1, driver: 'Charlie', time: 25 }], entries);
+  const get = (n) => rows.find((r) => r.name === n);
+  assert.equal(get('Alpha').bonusPoints, 3); // winner, clean
+  assert.equal(get('Bravo Tidy').bonusPoints, 0); // 4 incidents
+  assert.equal(get('Charlie').bonusPoints, 2); // 33s after penalty
+  assert.equal(get('Delta').bonusPoints, 0); // lapped
+  assert.equal(get('Alpha').points, 43);
+});
+
+test('clean race bonus: same lap but beyond the last tier scores the same-lap point', () => {
+  const json = iracing({ 3: { incidents: 0, interval: 900000 } }); // 90s behind
+  const { rows } = scoreRound(parseIracingResult(json), classRules, [], entries);
+  assert.equal(rows.find((r) => r.name === 'Charlie').bonusPoints, 1);
+});
+
+test('clean race bonus can be measured from the class winner', () => {
+  const json = iracing({ 4: { incidents: 0, laps_complete: 20, interval: 500000 } }); // Delta 50s behind winner, 48s behind Bravo
+  const rules = { ...classRules, clean_bonus: { ...classRules.clean_bonus, measured_from: 'class_winner' } };
+  const { rows } = scoreRound(parseIracingResult(json), rules, [], entries);
+  assert.equal(rows.find((r) => r.name === 'Delta').bonusPoints, 2);
+});
+
+test('car change rule: one free change up to round 3, others cost points', async () => {
+  const { applyCarChangeRule } = await import('../lib/scoring.js');
+  const row = (custId, car) => ({ custId, car, deduction: 0, notes: [], info: [] });
+  const rounds = [
+    { number: 1, rows: [row(1, 'BMW'), row(2, 'BMW'), row(3, 'BMW')] },
+    { number: 2, rows: [row(1, 'Ferrari'), row(2, 'BMW'), row(3, 'Audi')] },
+    { number: 3, rows: [row(1, 'Ferrari'), row(2, 'BMW'), row(3, 'Porsche')] },
+    { number: 4, rows: [row(1, 'Ferrari'), row(2, 'McLaren'), row(3, 'Porsche')] },
+  ];
+  applyCarChangeRule(rounds, { free_changes: 1, free_until_round: 3, penalty: 20 });
+  assert.equal(rounds[1].rows[0].deduction, 0); // driver 1: one change in round 2, free
+  assert.match(rounds[1].rows[0].info[0], /allowed/);
+  assert.equal(rounds[3].rows[1].deduction, 20); // driver 2: first change, but after round 3
+  assert.equal(rounds[1].rows[2].deduction, 0); // driver 3: first change free
+  assert.equal(rounds[2].rows[2].deduction, 20); // driver 3: second change
+});

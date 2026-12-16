@@ -63,6 +63,30 @@ content:
         label: Car or class
         type: string
         description: Optional, shown under the season name, e.g. GT3.
+      - name: entries
+        label: Entry list
+        description: 'Every driver racing this season and their class. Points are scored within each class, and each class has its own championship.'
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.name} ({fields.class})'
+        fields:
+          - name: name
+            label: Driver name
+            type: string
+            required: true
+            description: Shown on the site. Their iRacing name is fine; you can tidy it, e.g. "Matthew Massey" instead of "Matthew Massey3".
+          - name: iracing_id
+            label: iRacing customer ID
+            type: number
+            description: Optional but recommended, especially if you change their name. It's on their iRacing profile.
+          - name: class
+            label: Class
+            type: select
+            required: true
+            options:
+              values: [Elite, PRO, AM]
       - name: rounds
         label: Schedule and results
         description: 'One entry per round, in order. After a race, open the round and attach the iRacing results file (in iRacing: the race result → **Export → JSON**).'
@@ -130,24 +154,6 @@ content:
             type: string
             description: Shown under their name on the results page.
 
-  - name: drivers
-    label: Driver names
-    icon: UserGroup
-    type: file
-    path: drivers.yml
-    list: true
-    fields:
-      - name: iracing_id
-        label: iRacing customer ID
-        type: number
-        required: true
-        description: On their iRacing profile, or ask the driver.
-      - name: name
-        label: Name to show
-        type: string
-        required: true
-        description: Replaces their iRacing name everywhere, e.g. "Matthew Massey" instead of "Matthew Massey3".
-
   - name: league
     label: League settings
     icon: Settings01
@@ -171,20 +177,61 @@ content:
         type: number
         description: Points for 1st, 2nd, 3rd and so on. Anyone finishing below the end of the list scores 0.
         list: true
-      - name: bonus
-        label: Bonus points
+      - name: clean_bonus
+        label: Clean race bonus (0 incidents)
         type: object
+        description: Extra points for finishing with 0 incidents, by gap to the leader at the finish.
         fields:
-          - name: pole
-            label: Pole position
+          - name: tiers
+            label: Bonus by gap
+            type: object
+            list:
+              collapsible:
+                summary: '+{fields.points} within {fields.seconds}s'
+            fields:
+              - name: seconds
+                label: Within this many seconds of the leader
+                type: number
+                options:
+                  min: 0
+              - name: points
+                label: Points
+                type: number
+                options:
+                  min: 0
+          - name: same_lap
+            label: Points for finishing on the leader's lap (but outside the gaps above)
             type: number
-            description: Set to 0 to switch off.
-          - name: fastest_lap
-            label: Fastest lap
+            options:
+              min: 0
+          - name: measured_from
+            label: Gap measured from
+            type: select
+            options:
+              values:
+                - { value: race_winner, label: The race winner }
+                - { value: class_winner, label: The driver's class winner }
+      - name: car_change
+        label: Car changes
+        type: object
+        description: Car changes are spotted automatically from the iRacing results.
+        fields:
+          - name: free_changes
+            label: Free changes allowed
             type: number
-          - name: most_laps_led
-            label: Most laps led
+            options:
+              min: 0
+          - name: free_until_round
+            label: Free changes allowed up to round
             type: number
+            options:
+              min: 0
+          - name: penalty
+            label: Points deducted for any other change
+            type: number
+            description: Set to 0 to switch the rule off.
+            options:
+              min: 0
       - name: drop_rounds
         label: Rounds dropped
         type: number

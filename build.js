@@ -2,8 +2,8 @@
 // Builds the static results site into ./dist.
 //
 //   league.yml          league name, logo and scoring rules
-//   drivers.yml         optional tidy display names, by iRacing customer ID
-//   seasons/*.yml       one file per season: schedule, results files, penalties
+//   seasons/*.yml       one file per season: entry list (with classes), schedule,
+//                       results files and penalties
 //   results/*.json      iRacing results exports, linked from a season's rounds
 //
 // Usage: npm run build            (add --strict to exit with an error on any problem)
@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
-import { scoreRound, buildStandings } from './lib/scoring.js';
+import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks,
 } from './lib/render.js';
@@ -52,6 +52,18 @@ const repoPath = (p) => String(p ?? '').replace(/^\/+/, '');
 const isoDate = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : d ? String(d) : null);
 const num = (v, fallback = 0) => (v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v));
 
+// One line explaining the clean race bonus, shown under each results table.
+function describeCleanBonus(clean) {
+  if (!clean) return '';
+  const from = clean.measured_from === 'class_winner' ? 'their class winner' : 'the race winner';
+  const parts = (clean.tiers ?? [])
+    .filter((t) => Number(t?.points) > 0)
+    .sort((a, b) => a.seconds - b.seconds)
+    .map((t) => `+${t.points} within ${t.seconds}s`);
+  if (Number(clean.same_lap) > 0) parts.push(`+${clean.same_lap} on the same lap`);
+  return parts.length ? `Clean race bonus (0 incidents): ${parts.join(', ')} of ${from}.` : '';
+}
+
 // ── League settings ──────────────────────────────────────────────
 const league = readYaml('league.yml', null) ?? fatal('league.yml is missing.');
 league.name ||= 'League results';
@@ -66,12 +78,10 @@ if (league.logo) {
   }
 }
 
-// ── Driver display names ─────────────────────────────────────────
-const driverNames = new Map(
-  (readYaml('drivers.yml', []) || [])
-    .filter((d) => d?.iracing_id && d?.name)
-    .map((d) => [Number(d.iracing_id), String(d.name).trim()]),
-);
+// Driver classes (e.g. Elite, PRO, AM). With classes, points are scored within
+// class and each class has its own championship table.
+const classes = (league.classes ?? []).map((c) => String(c).trim()).filter(Boolean);
+const classMode = classes.length > 0;
 
 // ── Output folder ────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -97,9 +107,13 @@ for (const file of seasonFiles) {
   const label = cfg.name || id;
   const rules = {
     ...league,
-    ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent'].includes(k) && v !== '' && v != null)),
+    ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change'].includes(k) && v !== '' && v != null)),
     bonus: { ...league.bonus, ...cfg.bonus },
   };
+  const entries = classMode ? (cfg.entries ?? []).filter((e) => e && (e.name || e.iracing_id)) : null;
+  for (const e of entries ?? []) {
+    if (e.class && !classes.includes(e.class)) problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of the league's classes (${classes.join(', ')}).`);
+  }
   const penalties = (cfg.penalties ?? []).filter((p) => p && (p.driver || p.round));
   const schedule = (cfg.rounds ?? []).map((r, i) => ({ number: i + 1, track: r?.track, date: isoDate(r?.date), results: r?.results }));
 
@@ -117,12 +131,9 @@ for (const file of seasonFiles) {
       problem(where, `${why}, so this round was left out. Try uploading the JSON from iRacing again.`);
       continue;
     }
-    for (const row of race.rows) {
-      row.iracingName = row.name;
-      if (driverNames.has(row.custId)) row.name = driverNames.get(row.custId);
-    }
+    for (const row of race.rows) row.iracingName = row.name;
     const roundPens = penalties.filter((p) => num(p.round) === s.number);
-    const { rows, warnings } = scoreRound(race, rules, roundPens);
+    const { rows, warnings } = scoreRound(race, rules, roundPens, entries);
     for (const w of warnings) problem(where, w);
     rounds.push({
       number: s.number,
@@ -130,6 +141,7 @@ for (const file of seasonFiles) {
       date: race.date ?? s.date,
       subsessionId: race.subsessionId,
       minLapsPercent: rules.min_laps_percent ?? 0,
+      bonusNote: describeCleanBonus(rules.clean_bonus),
       rows,
     });
   }
@@ -137,6 +149,7 @@ for (const file of seasonFiles) {
     r.prev = rounds[i - 1]?.number;
     r.next = rounds[i + 1]?.number;
   });
+  applyCarChangeRule(rounds, rules.car_change);
 
   for (const p of penalties) {
     if (!rounds.some((r) => r.number === num(p.round))) {
@@ -147,16 +160,27 @@ for (const file of seasonFiles) {
   const totalRounds = schedule.length;
   const drop = num(rules.drop_rounds);
   const countBest = drop > 0 && totalRounds > drop ? totalRounds - drop : Infinity;
-  const season = { id, name: label, car: cfg.car, schedule, totalRounds };
-  const standings = buildStandings(rounds, countBest);
-  const previous = rounds.length > 1 ? buildStandings(rounds.slice(0, -1), countBest) : null;
+  const season = { id, name: label, car: cfg.car, schedule, totalRounds, classes };
+  // One table per class (scored on class positions), or a single overall table.
+  const inClass = (list, cls) =>
+    list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));
+  const tables = (classMode ? classes : [null]).map((cls) => {
+    const list = cls ? inClass(rounds, cls) : rounds;
+    return {
+      cls,
+      standings: buildStandings(list, countBest),
+      previous: rounds.length > 1 ? buildStandings(list.slice(0, -1), countBest) : null,
+    };
+  });
 
-  write(`${id}/index.html`, renderStandings({ league, season, standings, previous, rounds, countBest }));
+  write(`${id}/index.html`, renderStandings({ league, season, tables, rounds, countBest }));
   write(`${id}/schedule.html`, renderSchedule({ league, season, rounds }));
   for (const round of rounds) write(`${id}/r${round.number}.html`, renderRound({ league, season, round }));
 
-  seasons.push({ ...season, roundsHeld: rounds.length, champion: standings[0]?.name, complete: totalRounds > 0 && rounds.length >= totalRounds });
-  console.log(`✓ ${label}: ${rounds.length}/${totalRounds} rounds, ${standings.length} drivers`);
+  const leaders = tables.filter((t) => t.standings[0]).map((t) => (t.cls ? `${t.cls}: ${t.standings[0].name}` : t.standings[0].name));
+  const drivers = new Set(rounds.flatMap((r) => r.rows.map((x) => x.custId))).size;
+  seasons.push({ ...season, roundsHeld: rounds.length, leaders, complete: totalRounds > 0 && rounds.length >= totalRounds });
+  console.log(`✓ ${label}: ${rounds.length}/${totalRounds} rounds, ${drivers} drivers`);
 }
 
 const current = seasons.find((s) => s.id === league.current_season) ?? seasons.at(-1);

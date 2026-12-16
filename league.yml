@@ -1,9 +1,22 @@
 name: Tanso Racing Group
 logo: /assets/logo.png
+classes: [Elite, PRO, AM]
 points: [40, 34, 30, 27, 24, 21, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1]
 bonus:
-  pole: 1
-  fastest_lap: 1
+  pole: 0
+  fastest_lap: 0
   most_laps_led: 0
+clean_bonus:
+  measured_from: race_winner
+  tiers:
+    - seconds: 30
+      points: 3
+    - seconds: 60
+      points: 2
+  same_lap: 1
+car_change:
+  free_changes: 1
+  free_until_round: 3
+  penalty: 20
 drop_rounds: 2
 min_laps_percent: 75
