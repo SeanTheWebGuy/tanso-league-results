@@ -57,5 +57,6 @@ These are sensible defaults. All are easy to change.
 
 ## Open questions
 
-- Points table, bonus values and drop rounds for Season 14 (placeholders are set; admins can change them in League settings).
+- Bonus points and drop rounds for Season 14 (placeholders are set; admins can change them in League settings).
+- Points for 25th place and below (currently 0).
 - Custom domain (e.g. `results.ourleague.com`) or the free GitHub address?

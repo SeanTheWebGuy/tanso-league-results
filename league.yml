@@ -1,6 +1,6 @@
 name: Tanso Racing Group
 logo: /assets/logo.png
-points: [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+points: [40, 34, 30, 27, 24, 21, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1]
 bonus:
   pole: 1
   fastest_lap: 1
