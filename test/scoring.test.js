@@ -200,3 +200,55 @@ test('car change rule: one free change up to round 3, others cost points', async
   assert.equal(rounds[1].rows[2].deduction, 0); // driver 3: first change free
   assert.equal(rounds[2].rows[2].deduction, 20); // driver 3: second change
 });
+
+// ── Entry list from a CSV file ────────────────────────────────────
+test('entry CSV: simple template, any column order, class spellings', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = 'Class,Name,iRacing ID\r\npro,Jim Marshall,123456\nAmateur,"Massey, Matthew",654321\nElite,Craig Corish,\n';
+  const { entries, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class]), [
+    ['Jim Marshall', 123456, 'PRO'],
+    ['Massey, Matthew', 654321, 'AM'],
+    ['Craig Corish', null, 'Elite'],
+  ]);
+});
+
+test('entry CSV: Google Form style export, flags personal columns, ignores Discord ID', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = [
+    'Timestamp,Email address,Driver name,Discord ID,iRacing customer ID,Which class are you applying for?',
+    '01/12/2026 10:00:00,a@example.com,Jim Marshall,jim#1,123456,PRO',
+    '01/12/2026 11:00:00,b@example.com,Tim Reid,tim#2,999,Gold',
+  ].join('\n');
+  const { entries, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.equal(entries[0].iracing_id, 123456);
+  assert.equal(entries[0].name, 'Jim Marshall');
+  assert.ok(problems.some((p) => /Email address/.test(p) && /publicly/.test(p)));
+  assert.ok(problems.some((p) => /"Gold" isn't one of the league's classes/.test(p)));
+});
+
+test('entry CSV: first and last name columns, semicolons, duplicates', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = 'First name;Surname;Customer ID;Class\nJim;Marshall;123;PRO\nJim;Marshall;123;PRO\n';
+  const { entries, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].name, 'Jim Marshall');
+  assert.ok(problems.some((p) => /more than once/.test(p)));
+});
+
+test('entry CSV: no name column means the file is ignored with a clear message', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const { entries, problems } = readEntryCsv('Class,ID\nPRO,1\n', ['PRO']);
+  assert.equal(entries.length, 0);
+  assert.match(problems[0], /needs a column headed "Name"/);
+});
+
+test('typed entries win over the file for the same driver', async () => {
+  const { mergeEntries } = await import('../lib/entries.js');
+  const merged = mergeEntries(
+    [{ name: 'Jim M', iracing_id: 123, class: 'Elite' }, { name: 'Tim Reid', class: 'AM' }],
+    [{ name: 'Jim Marshall', iracing_id: 123, class: 'PRO' }, { name: 'tim  reid', class: 'PRO' }, { name: 'New Driver', iracing_id: 5, class: 'AM' }],
+  );
+  assert.deepEqual(merged.map((e) => `${e.name}:${e.class}`), ['Jim M:Elite', 'Tim Reid:AM', 'New Driver:AM']);
+});

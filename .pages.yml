@@ -10,6 +10,13 @@ media:
     output: /results
     extensions: [json]
     maxsize: 10MB
+  - name: entry_lists
+    label: Entry list files
+    icon: File01
+    input: entry-lists
+    output: /entry-lists
+    extensions: [csv]
+    maxsize: 1MB
   - name: images
     label: Images
     icon: Image01
@@ -64,9 +71,16 @@ content:
         label: Car or class
         type: string
         description: Optional, shown under the season name, e.g. GT3.
+      - name: entries_file
+        label: Entry list file (CSV)
+        type: file
+        description: 'Optional. Upload a spreadsheet saved as CSV with columns for **Name**, **iRacing ID** and **Class** (a Google Form export works). [Download a template](https://results.tansoracinggroup.co.uk/assets/entry-list-template.csv). Files can be seen publicly, so remove email addresses and other personal details first. Drivers typed in below take priority over the file.'
+        options:
+          media: entry_lists
+          extensions: [csv]
       - name: entries
         label: Entry list
-        description: 'Every driver racing this season and their class. Points are scored within each class, and each class has its own championship.'
+        description: 'Every driver racing this season and their class. You can type them in here, upload a file above, or both. Points are scored within each class, and each class has its own championship.'
         type: object
         list:
           collapsible:

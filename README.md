@@ -54,6 +54,19 @@ Each season has an **Entry list** with every driver and their class (**Elite**, 
 
 The name you enter is the one shown on the site, so you can tidy iRacing's version (e.g. "Matthew Massey" instead of "Matthew Massey3"). If you change the name, add their iRacing ID too.
 
+#### Or upload the entry list as a spreadsheet
+
+Instead of typing every driver in, you can upload a CSV file:
+
+1. Make a spreadsheet with columns for **Name**, **iRacing ID** and **Class**. Start from the [template](https://results.tansoracinggroup.co.uk/assets/entry-list-template.csv), or use a Google Form responses sheet as long as it has those three questions. The columns can be in any order, and class spellings like "pro" or "Amateur" are fine.
+2. **Delete any columns with personal details** (email, phone, Discord). Uploaded files can be seen publicly.
+3. Save it as CSV: in Google Sheets, **File → Download → Comma-separated values (.csv)**; in Excel, **Save As → CSV**.
+4. Open the season and, under **Entry list file (CSV)**, upload the file. Click **Save**.
+
+You can use the file and type entries in by hand as well. If a driver is in both, the typed-in entry wins, which is a quick way to correct one driver's class without uploading the whole file again. To update the list later, upload a new file and pick it instead of the old one.
+
+Anything in the file that can't be used, such as an unknown class, is listed on the checks page.
+
 A driver who races but isn't on the entry list scores no points and is listed on the checks page. Add them, save, and their points appear, including for earlier rounds.
 
 ### Car changes
@@ -112,10 +125,12 @@ npm run preview
 | `league.yml` | League name, logo and scoring rules |
 | `seasons/*.yml` | One file per season: entry list and classes, schedule, results files, penalties |
 | `results/` | Uploaded iRacing JSON exports |
+| `entry-lists/` | Uploaded entry list CSV files |
 | `assets/` | Logos and images |
 | `.pages.yml` | Pages CMS forms ([docs](https://pagescms.org/docs/configuration/)) |
 | `lib/iracing.js` | Reads the iRacing results JSON |
 | `lib/scoring.js` | Points, bonuses, penalties, drop rounds, standings |
+| `lib/entries.js` | Reads entry list CSV files and merges them with typed-in entries |
 | `lib/render.js` | HTML templates |
 | `build.js` | Reads everything above and writes `dist/`, including `checks.html` |
 | `style.css` | All styling |

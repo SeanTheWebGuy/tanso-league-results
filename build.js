@@ -17,6 +17,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
+import { readEntryCsv, mergeEntries } from './lib/entries.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks,
 } from './lib/render.js';
@@ -110,7 +111,18 @@ for (const file of seasonFiles) {
     ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change'].includes(k) && v !== '' && v != null)),
     bonus: { ...league.bonus, ...cfg.bonus },
   };
-  const entries = classMode ? (cfg.entries ?? []).filter((e) => e && (e.name || e.iracing_id)) : null;
+  let entries = classMode ? (cfg.entries ?? []).filter((e) => e && (e.name || e.iracing_id)) : null;
+  // Drivers from an uploaded CSV file; entries typed into Pages CMS win if a driver is in both.
+  if (classMode && cfg.entries_file) {
+    const rel = repoPath(cfg.entries_file);
+    try {
+      const { entries: fromFile, problems: fileProblems } = readEntryCsv(fs.readFileSync(path.join(ROOT, rel), 'utf8'), classes);
+      for (const p of fileProblems) problem(label, p);
+      entries = mergeEntries(entries, fromFile);
+    } catch (e) {
+      problem(label, e.code === 'ENOENT' ? "the entry list file couldn't be found. Try uploading it again." : `the entry list file couldn't be read (${e.message}).`);
+    }
+  }
   for (const e of entries ?? []) {
     if (e.class && !classes.includes(e.class)) problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of the league's classes (${classes.join(', ')}).`);
   }
