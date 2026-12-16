@@ -1,7 +1,7 @@
 # Tanso Racing Group results
 
 Race results and championship standings for the league, published at
-**https://seanthewebguy.github.io/tanso-league-results/**
+**https://results.tansoracinggroup.co.uk/**
 
 Admins update everything through simple forms in **Pages CMS**. Every save republishes the site automatically, usually within a minute or two. There's nothing to install, and admins don't need a GitHub account.
 
@@ -70,7 +70,7 @@ Open **Seasons** and click **Start a new season**. Name it with its number, e.g.
 
 ### Check everything worked
 
-Visit **https://seanthewebguy.github.io/tanso-league-results/checks.html**. If anything couldn't be used, such as a damaged results file or a penalty with a misspelt name, it's listed there in plain English, with what to do. The rest of the site still publishes as normal.
+Visit **https://results.tansoracinggroup.co.uk/checks.html**. If anything couldn't be used, such as a damaged results file or a penalty with a misspelt name, it's listed there in plain English, with what to do. The rest of the site still publishes as normal.
 
 Every change is recorded with who made it, so nothing is ever lost.
 
