@@ -20,6 +20,7 @@ media:
     maxsize: 2MB
 
 settings:
+  cache: true # shows the Cache page to managers, for when Pages CMS shows stale content
   content:
     merge: true
   commit:
