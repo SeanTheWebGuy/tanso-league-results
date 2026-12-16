@@ -58,7 +58,7 @@ content:
         label: Season name
         type: string
         required: true
-        description: 'Start with the year, e.g. **2027 Season 1**, so seasons stay in order. The newest season is the home page.'
+        description: 'e.g. **Season 15**. Seasons are ordered by their number, and the newest is the home page.'
       - name: car
         label: Car or class
         type: string

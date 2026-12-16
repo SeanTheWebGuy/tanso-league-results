@@ -57,6 +57,6 @@ These are sensible defaults. All are easy to change.
 
 ## Open questions
 
-- Points table, bonus values and drop rounds for 2027 (placeholders are set; admins can change them in League settings).
-- 2027 schedule: tracks and dates after the first round on 4 January 2027.
+- Points table, bonus values and drop rounds for Season 14 (placeholders are set; admins can change them in League settings).
+- Car or class for Season 14.
 - Custom domain (e.g. `results.ourleague.com`) or the free GitHub address?

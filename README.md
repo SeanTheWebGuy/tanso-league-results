@@ -57,7 +57,7 @@ Open the season and add a round under **Schedule and results** for each race, wi
 
 ### Start a new season
 
-Open **Seasons** and click **Start a new season**. Start the name with the year, e.g. "2027 Season 2". The newest season becomes the site's home page, and older ones stay available under **Seasons**.
+Open **Seasons** and click **Start a new season**. Name it with its number, e.g. "Season 15". The newest season becomes the site's home page, and older ones stay available under **Seasons**.
 
 ### Check everything worked
 

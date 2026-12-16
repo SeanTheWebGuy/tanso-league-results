@@ -86,7 +86,7 @@ const write = (rel, html) => {
 
 // ── Seasons ──────────────────────────────────────────────────────
 const seasonFiles = fs.existsSync(path.join(ROOT, 'seasons'))
-  ? fs.readdirSync(path.join(ROOT, 'seasons')).filter((f) => /\.ya?ml$/.test(f)).sort()
+  ? fs.readdirSync(path.join(ROOT, 'seasons')).filter((f) => /\.ya?ml$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   : [];
 if (!seasonFiles.length) fatal('No seasons found. Add a season in Pages CMS (or a .yml file in seasons/).');
 
