@@ -115,3 +115,18 @@ test('real iRacing export: race session, pole from qualifying, lapped cars, NC',
   assert.equal(rows[12].classified, false); // 21/30 laps
   assert.equal(rows[13].points, 0);
 });
+
+test('penalty names match forgivingly: case, spacing, iRacing digits, display names', async () => {
+  const { matchDriver } = await import('../lib/scoring.js');
+  const rows = [
+    { custId: 11, name: 'Matt Massey', iracingName: 'Matthew Massey3' },
+    { custId: 12, name: 'Jo Bloggs', iracingName: 'Jo Bloggs' },
+    { custId: 13, name: 'Jo Bloggs2', iracingName: 'Jo Bloggs2' },
+  ];
+  assert.equal(matchDriver(rows, '  matthew   massey ').custId, 11);
+  assert.equal(matchDriver(rows, 'Matt Massey').custId, 11);
+  assert.equal(matchDriver(rows, 11).custId, 11);
+  assert.equal(matchDriver(rows, 'Jo Bloggs').custId, 12); // exact name wins
+  assert.equal(matchDriver(rows, 'jo bloggs2').custId, 13);
+  assert.equal(matchDriver(rows, 'Nobody'), undefined);
+});

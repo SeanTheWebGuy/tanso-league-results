@@ -1,12 +1,18 @@
-# Rebuilds and publishes the site whenever anything is changed on main.
-# If a results file or penalty has a mistake, the build stops, the live
-# site stays as it was, and GitHub emails whoever made the change.
+# Rebuilds and publishes the site whenever anything is saved on main,
+# including every save in Pages CMS. Mistakes in results or penalties
+# don't stop publishing: they're skipped and listed on /checks.html and
+# in this run's summary.
 name: Publish results
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      payload:
+        description: Context sent by the Pages CMS "Publish site now" button
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -15,7 +21,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -28,7 +34,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: node build.js --strict
+      - run: node build.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,28 +1,9 @@
-# ─────────────────────────────────────────────────────────────
-#  League settings. These apply to every season unless a
-#  season's season.yml overrides them.
-# ─────────────────────────────────────────────────────────────
-
 name: Tanso Racing Group
-
-# Logo shown in the site header.
-logo: assets/logo.png
-
-# Points for each finishing position: 1st, 2nd, 3rd ...
-# Anyone finishing below the end of this list scores 0.
+logo: /assets/logo.png
 points: [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
-
-# Bonus points. Set any to 0 to switch it off.
 bonus:
   pole: 1
   fastest_lap: 1
   most_laps_led: 0
-
-# How many of each driver's worst rounds are dropped (0 = none).
 drop_rounds: 2
-
-# Drivers must complete this % of the winner's laps to score.
 min_laps_percent: 75
-
-# Which season the home page opens on. Leave out to use the newest.
-# current_season: 2026-season-1

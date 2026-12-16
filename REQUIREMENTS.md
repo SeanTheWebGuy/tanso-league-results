@@ -12,7 +12,7 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 
 | # | Requirement | Notes |
 |---|-------------|-------|
-| R1 | Import results by uploading the iRacing results JSON export | One file per round, dropped into the season's `results` folder |
+| R1 | Import results by uploading the iRacing results JSON export | Attached to the round in the season's form in Pages CMS |
 | R2 | Race results page per round | Position, start, change, driver, car, laps, laps led, fastest lap, incidents, status, points |
 | R3 | Driver championship standings | Total, per-round breakdown, position change since last round |
 | R4 | Configurable points table | List of points by finishing position |
@@ -22,15 +22,19 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 | R8 | Penalties | Time penalties (reorders the result), points deductions (championship), disqualification |
 | R9 | Season schedule | Shows upcoming rounds with track and date |
 | R10 | Multiple seasons | Past seasons remain browsable |
-| R11 | Multiple admins | Handled by GitHub repository access; every change is logged and can be undone |
+| R11 | Multiple admins | Pages CMS, invited by email, no GitHub account needed; every change is logged with who made it |
 | R12 | Mobile friendly | Results and standings readable on a phone |
+| R13 | Simple admin for non-technical people | Forms for seasons, results, penalties, driver names and league settings |
+| R14 | Mistakes never stop publishing | Faulty items are skipped and explained in plain English on `/checks.html` |
+| R15 | Tidy driver names | Replace iRacing names (e.g. "Massey3") by customer ID |
+| R16 | League branding | TRG logo and colours; iRacing credited in the footer |
 
 ## Out of scope (deliberately dropped from iRLeagueManager)
 
 - Auto-fetching results from the iRacing Data API
 - Team championships, multiclass scoring, heat races
 - Incident review and protest workflow, automatic incident penalty points
-- User accounts, roles and in-app login
+- User accounts and roles (Pages CMS handles admin sign-in)
 - Formula-based scoring, result filters, multiple result configs per event
 - Public REST API
 
@@ -48,9 +52,11 @@ These are sensible defaults. All are easy to change.
 6. **Fastest lap and pole bonuses** go to whoever set them, and are shared if tied.
 7. **Ties in the championship** are broken by countback: most wins, then most second places, and so on.
 8. **Time penalties** only reorder drivers on the same lap as the penalised driver.
+9. **Penalty driver names** match ignoring capitals, spacing and iRacing's added digits. A name that matches more than one driver isn't applied, and is flagged on the checks page instead.
+10. **Late disconnections** still score if the driver completed the minimum distance.
 
 ## Open questions
 
-- What are the league's actual points table, bonus values and number of drop rounds? (Placeholders are in `league.yml`.)
-- Should the site carry the league's logo and colours?
+- Points table, bonus values and drop rounds for 2027 (placeholders are set; admins can change them in League settings).
+- 2027 schedule: tracks and dates after the first round on 4 January 2027.
 - Custom domain (e.g. `results.ourleague.com`) or the free GitHub address?

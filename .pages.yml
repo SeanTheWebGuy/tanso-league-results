@@ -1,0 +1,200 @@
+# Pages CMS setup: the admin forms for the league site.
+# Admins edit at https://app.pagescms.org and never need to touch these files.
+# Docs: https://pagescms.org/docs/configuration/
+
+media:
+  - name: results
+    label: iRacing results files
+    icon: Upload01
+    input: results
+    output: /results
+    extensions: [json]
+    maxsize: 10MB
+  - name: images
+    label: Images
+    icon: Image01
+    input: assets
+    output: /assets
+    categories: [image]
+    rename: safe
+    maxsize: 2MB
+
+settings:
+  content:
+    merge: true
+  commit:
+    identity: user
+
+actions:
+  - name: publish
+    label: Publish site now
+    icon: Rocket01
+    workflow: publish.yml
+    confirm:
+      title: Publish the site now?
+      message: The site publishes itself whenever you save, so you only need this if an update didn't appear. It takes about a minute.
+      button: Publish
+
+content:
+  - name: seasons
+    label: Seasons
+    icon: Flag02
+    type: collection
+    path: seasons
+    format: yaml
+    subfolders: false
+    filename: '{name}.yml'
+    create:
+      label: Start a new season
+    view:
+      primary: name
+      fields: [name, car]
+      sort: [name]
+      default:
+        sort: name
+        order: desc
+    fields:
+      - name: name
+        label: Season name
+        type: string
+        required: true
+        description: 'Start with the year, e.g. **2027 Season 1**, so seasons stay in order. The newest season is the home page.'
+      - name: car
+        label: Car or class
+        type: string
+        description: Optional, shown under the season name, e.g. GT3.
+      - name: rounds
+        label: Schedule and results
+        description: 'One entry per round, in order. After a race, open the round and attach the iRacing results file (in iRacing: the race result → **Export → JSON**).'
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: 'Round {index}: {fields.track}'
+        fields:
+          - name: track
+            label: Track
+            type: string
+            description: e.g. Silverstone – Grand Prix. Leave empty to use the name from the iRacing file.
+          - name: date
+            label: Date
+            type: date
+            default: ''
+            options:
+              format: yyyy-MM-dd
+          - name: results
+            label: iRacing results file
+            type: file
+            description: Leave empty until the round has been raced.
+            options:
+              media: results
+              extensions: [json]
+      - name: penalties
+        label: Penalties
+        description: 'Add one entry per penalty. Results and standings recalculate automatically.'
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: 'Round {fields.round}: {fields.driver}'
+        fields:
+          - name: round
+            label: Round number
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: driver
+            label: Driver
+            type: string
+            required: true
+            description: Their name as it appears on the results page.
+          - name: time
+            label: Time penalty (seconds)
+            type: number
+            description: Added to their race time. They drop behind anyone on the same lap who is now ahead.
+            options:
+              min: 0
+          - name: points
+            label: Points deducted
+            type: number
+            description: Taken off their championship total. Always counts, even if this round is later dropped.
+            options:
+              min: 0
+          - name: dsq
+            label: Disqualified
+            type: boolean
+            description: Moves them to last place with no points.
+          - name: reason
+            label: Reason
+            type: string
+            description: Shown under their name on the results page.
+
+  - name: drivers
+    label: Driver names
+    icon: UserGroup
+    type: file
+    path: drivers.yml
+    list: true
+    fields:
+      - name: iracing_id
+        label: iRacing customer ID
+        type: number
+        required: true
+        description: On their iRacing profile, or ask the driver.
+      - name: name
+        label: Name to show
+        type: string
+        required: true
+        description: Replaces their iRacing name everywhere, e.g. "Matthew Massey" instead of "Matthew Massey3".
+
+  - name: league
+    label: League settings
+    icon: Settings01
+    type: file
+    path: league.yml
+    operations:
+      delete: false
+    fields:
+      - name: name
+        label: League name
+        type: string
+        required: true
+      - name: logo
+        label: Logo
+        type: image
+        description: Shown in the site header. A PNG with a transparent background works best.
+        options:
+          media: images
+      - name: points
+        label: Points table
+        type: number
+        description: Points for 1st, 2nd, 3rd and so on. Anyone finishing below the end of the list scores 0.
+        list: true
+      - name: bonus
+        label: Bonus points
+        type: object
+        fields:
+          - name: pole
+            label: Pole position
+            type: number
+            description: Set to 0 to switch off.
+          - name: fastest_lap
+            label: Fastest lap
+            type: number
+          - name: most_laps_led
+            label: Most laps led
+            type: number
+      - name: drop_rounds
+        label: Rounds dropped
+        type: number
+        description: How many of each driver's worst rounds don't count. 0 for none.
+        options:
+          min: 0
+      - name: min_laps_percent
+        label: Minimum distance to score (%)
+        type: number
+        description: Drivers must complete this percentage of the winner's laps to score points.
+        options:
+          min: 0
+          max: 100
