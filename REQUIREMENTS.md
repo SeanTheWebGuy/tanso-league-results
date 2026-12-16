@@ -17,7 +17,7 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 | R3 | Class championships | Separate Elite, PRO and AM tables: total, per-round breakdown, position change since last round |
 | R4 | Points by position within class | 40-34-30-27-24-21-18-16-14-12-10-9-8-7-6-5-4-3-2-1, then 1 point down to 24th |
 | R5 | Clean race bonus | 0 incidents: +3 within 30s of the leader, +2 within 60s, +1 on the same lap (no pole or fastest lap bonus) |
-| R6 | Drop rounds | Only a driver's best *N* rounds count; dropped rounds are shown struck through |
+| R6 | Drop rounds | 2 rounds dropped (best 6 of 8 count); dropped rounds are shown struck through |
 | R7 | Minimum distance to score | e.g. must complete 75% of the winner's laps |
 | R8 | Penalties | Time penalties (reorders the result), points deductions (championship), disqualification |
 | R9 | Season schedule | Shows upcoming rounds with track and date |
@@ -43,27 +43,24 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 
 Any of these can be added later if the league needs them.
 
-## Rules decided in the build (please confirm)
+## Scoring rules
 
-These are sensible defaults. All are easy to change.
+Confirmed with the league. All are easy to change.
 
 1. **Penalty deductions cannot be dropped.** A points deduction always counts, even if it happened in a round that is later dropped.
 2. **Bonus points belong to the round.** If a round is dropped, its clean race bonus goes with it.
 3. **Drop rounds are based on the full schedule.** With 10 scheduled rounds and 2 drops, a driver's best 8 results count. Early in the season, nothing is dropped until a driver has more than 8 results.
 4. **Disqualified drivers** move to the bottom of the result and score nothing, including bonuses.
 5. **Drivers who don't reach the minimum distance** are listed in their finishing position but score no points or bonuses.
-6. **The clean race bonus gap** is measured to the overall race winner, after time penalties. (Can be switched to the class winner in League settings.)
+6. **The clean race bonus gap** is measured to the overall race winner, after time penalties. (Confirmed; can be switched to the class winner in League settings.)
 7. **Ties in the championship** are broken by countback within the class: most class wins, then most second places, and so on.
 8. **Time penalties** only reorder drivers on the same lap as the penalised driver.
 9. **Penalty driver names** match ignoring capitals, spacing and iRacing's added digits. A name that matches more than one driver isn't applied, and is flagged on the checks page instead.
 10. **Late disconnections** still score if the driver completed the minimum distance.
 11. **Drivers not on the entry list** score nothing until they're added; adding them later recalculates every round.
-12. **Car changes**: each offending change costs 20 points, in the round it happens. Changing back to the original car counts as another change.
+12. **Car changes**: each offending change costs 20 points, in the round it happens. Changing back to the original car counts as another change. (Confirmed.)
 
 ## Open questions
 
-- Drop rounds for Season 14 (currently 2, so best 6 of 8 count).
-- Clean race bonus: is "the leader" the overall race winner or the driver's class winner?
-- Car change penalty: 20 points per offending change, or 20 points once?
 - Season 14 entry list (drivers and classes).
 - Custom domain (e.g. `results.ourleague.com`) or the free GitHub address?
