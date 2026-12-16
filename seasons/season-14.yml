@@ -3,27 +3,31 @@ car: GT3
 entries: []
 rounds:
   - track: Mobility Resort Motegi – Grand Prix
-    date: '2027-01-04'
-    results: ''
+    date: 2027-01-04
+    results: ""
   - track: Canadian Tire Motorsports Park
-    date: '2027-01-11'
-    results: ''
+    date: 2027-01-11
+    results: ""
   - track: MotorLand Aragón – Outer
-    date: '2027-01-18'
-    results: ''
+    date: 2027-01-18
+    results: ""
   - track: Daytona International Speedway – Road Course
-    date: '2027-01-25'
-    results: ''
+    date: 2027-01-25
+    results: ""
   - track: Silverstone Circuit – Grand Prix
-    date: '2027-02-01'
-    results: ''
+    date: 2027-02-01
+    results: ""
   - track: Circuit de Spa-Francorchamps – Grand Prix Pits
-    date: '2027-02-08'
-    results: ''
+    date: 2027-02-08
+    results: ""
   - track: Autodromo Internazionale del Mugello – Grand Prix
-    date: '2027-02-15'
-    results: ''
+    date: 2027-02-15
+    results: ""
   - track: Autódromo José Carlos Pace – Grand Prix
-    date: '2027-02-22'
-    results: ''
+    date: 2027-02-22
+    results: ""
+  - track: Mount Panorama Circuit
+    date: 2027-03-01
+  - track: "Circuit des 24 Heures du Mans "
+    date: 2027-03-08
 penalties: []
