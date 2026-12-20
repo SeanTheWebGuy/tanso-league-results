@@ -121,6 +121,10 @@ content:
             default: ''
             options:
               format: yyyy-MM-dd
+          - name: car
+            label: Car (optional)
+            type: string
+            description: Only if this round uses a different car to the season, e.g. BMW M2. Shown on the schedule and results.
           - name: results
             label: iRacing results file
             type: file
@@ -247,6 +251,11 @@ content:
             description: Set to 0 to switch the rule off.
             options:
               min: 0
+      - name: overall_table
+        label: Overall championship
+        type: boolean
+        default: true
+        description: Also score every driver together by overall finishing position, ignoring class, in an extra Overall table.
       - name: drop_rounds
         label: Rounds dropped
         type: number

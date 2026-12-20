@@ -109,7 +109,7 @@ for (const file of seasonFiles) {
   const label = cfg.name || id;
   const rules = {
     ...league,
-    ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change'].includes(k) && v !== '' && v != null)),
+    ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change', 'overall_table'].includes(k) && v !== '' && v != null)),
     bonus: { ...league.bonus, ...cfg.bonus },
   };
   let entries = classMode ? (cfg.entries ?? []).filter((e) => e && (e.name || e.iracing_id)) : null;
@@ -128,16 +128,26 @@ for (const file of seasonFiles) {
     if (e.class && !classes.includes(e.class)) problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of the league's classes (${classes.join(', ')}).`);
   }
   const penalties = (cfg.penalties ?? []).filter((p) => p && (p.driver || p.round));
-  const schedule = (cfg.rounds ?? []).map((r, i) => ({ number: i + 1, track: r?.track ? String(r.track).trim() : '', date: isoDate(r?.date), results: r?.results }));
+  const schedule = (cfg.rounds ?? []).map((r, i) => ({
+    number: i + 1,
+    track: r?.track ? String(r.track).trim() : '',
+    car: r?.car ? String(r.car).trim() : '',
+    date: isoDate(r?.date),
+    results: r?.results,
+  }));
+  // With classes, an optional overall championship scores everyone together by
+  // overall finishing position, ignoring class.
+  const overall = classMode && rules.overall_table === true;
 
   const rounds = [];
+  const overallRounds = [];
   for (const s of schedule) {
     if (!s.results) continue;
     const where = `${label}, round ${s.number}`;
     const rel = repoPath(s.results);
-    let race;
+    let race, json;
     try {
-      const json = JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+      json = JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
       race = parseIracingResult(json, rel);
     } catch (e) {
       const why = e.code === 'ENOENT' ? "the results file couldn't be found" : e instanceof SyntaxError ? "the results file is damaged or isn't an iRacing JSON export" : e.message;
@@ -148,9 +158,16 @@ for (const file of seasonFiles) {
     const roundPens = penalties.filter((p) => num(p.round) === s.number);
     const { rows, warnings } = scoreRound(race, rules, roundPens, entries);
     for (const w of warnings) problem(where, w);
+    if (overall) {
+      // Scored separately from a fresh copy, so class and overall points don't mix.
+      const overallRace = parseIracingResult(json, rel);
+      for (const row of overallRace.rows) row.iracingName = row.name;
+      overallRounds.push({ number: s.number, rows: scoreRound(overallRace, rules, roundPens, entries, { overall: true }).rows });
+    }
     rounds.push({
       number: s.number,
       track: s.track || race.track,
+      car: s.car,
       date: race.date ?? s.date,
       subsessionId: race.subsessionId,
       minLapsPercent: rules.min_laps_percent ?? 0,
@@ -163,6 +180,13 @@ for (const file of seasonFiles) {
     r.next = rounds[i + 1]?.number;
   });
   applyCarChangeRule(rounds, rules.car_change);
+  applyCarChangeRule(overallRounds, rules.car_change);
+  // Show each driver's overall points alongside their class points on the results pages.
+  for (const [i, o] of overallRounds.entries()) {
+    const byId = new Map(o.rows.map((x) => [x.custId, x]));
+    rounds[i].overall = true;
+    for (const row of rounds[i].rows) row.overallPoints = byId.get(row.custId)?.points ?? 0;
+  }
 
   for (const p of penalties) {
     if (!rounds.some((r) => r.number === num(p.round))) {
@@ -173,7 +197,7 @@ for (const file of seasonFiles) {
   const totalRounds = schedule.length;
   const drop = num(rules.drop_rounds);
   const countBest = drop > 0 && totalRounds > drop ? totalRounds - drop : Infinity;
-  const season = { id, name: label, car: cfg.car, schedule, totalRounds, classes };
+  const season = { id, name: label, car: cfg.car, schedule, totalRounds, classes, overall };
   // One table per class (scored on class positions), or a single overall table.
   const inClass = (list, cls) =>
     list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));
@@ -185,12 +209,20 @@ for (const file of seasonFiles) {
       previous: rounds.length > 1 ? buildStandings(list.slice(0, -1), countBest) : null,
     };
   });
+  if (overall) {
+    tables.push({
+      cls: null,
+      overall: true,
+      standings: buildStandings(overallRounds, countBest),
+      previous: overallRounds.length > 1 ? buildStandings(overallRounds.slice(0, -1), countBest) : null,
+    });
+  }
 
   write(`${id}/index.html`, renderStandings({ league, season, tables, rounds, countBest }));
   write(`${id}/schedule.html`, renderSchedule({ league, season, rounds }));
   for (const round of rounds) write(`${id}/r${round.number}.html`, renderRound({ league, season, round }));
 
-  const leaders = tables.filter((t) => t.standings[0]).map((t) => (t.cls ? `${t.cls}: ${t.standings[0].name}` : t.standings[0].name));
+  const leaders = tables.filter((t) => t.standings[0]).map((t) => (t.cls ? `${t.cls}: ${t.standings[0].name}` : t.overall ? `Overall: ${t.standings[0].name}` : t.standings[0].name));
   const drivers = new Set(rounds.flatMap((r) => r.rows.map((x) => x.custId))).size;
   seasons.push({ ...season, roundsHeld: rounds.length, leaders, complete: totalRounds > 0 && rounds.length >= totalRounds });
   console.log(`✓ ${label}: ${rounds.length}/${totalRounds} rounds, ${drivers} drivers`);

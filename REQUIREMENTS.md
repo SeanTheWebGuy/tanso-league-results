@@ -32,13 +32,14 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 | R18 | Car change rule | Detected automatically; one free change in rounds 1 to 3, any other change -20 pts |
 | R20 | One-off events | e.g. Festive Fun Races: own schedule, tables and rules (no drops, no car change penalty) |
 | R21 | Home page follows the calendar | Shows the season with the next race (3 days' grace after a final); rebuilt nightly |
+| R22 | Overall championship | Optional extra table scoring every driver by overall position, ignoring class (League settings switch; on) |
+| R23 | Per-round car | Optional car for a round, e.g. festive races in different cars; shown on the schedule and results |
 | R16 | League branding | TRG logo and colours; iRacing credited in the footer |
 
 ## Out of scope (deliberately dropped from iRLeagueManager)
 
 - Auto-fetching results from the iRacing Data API
 - Team championships, multiple car classes in one race, heat races
-- An overall championship across all classes
 - Incident review and protest workflow, automatic incident penalty points
 - User accounts and roles (Pages CMS handles admin sign-in)
 - Formula-based scoring, result filters, multiple result configs per event
@@ -60,10 +61,10 @@ Confirmed with the league. All are easy to change.
 8. **Time penalties** only reorder drivers on the same lap as the penalised driver.
 9. **Penalty driver names** match ignoring capitals, spacing and iRacing's added digits. A name that matches more than one driver isn't applied, and is flagged on the checks page instead.
 10. **Late disconnections** still score if the driver completed the minimum distance.
-11. **Drivers not on the entry list** score nothing until they're added; adding them later recalculates every round.
+11. **Drivers not on the entry list** score no class points until they're added; adding them later recalculates every round. They do score in the overall championship.
+13. **Overall championship** uses the same points table, clean race bonus, penalties, car change rule and drop rounds as the class tables, but on overall finishing position.
 12. **Car changes**: each offending change costs 20 points, in the round it happens. Changing back to the original car counts as another change. (Confirmed.)
 
 ## Open questions
 
 - Season 14 entry list (drivers and classes).
-- Custom domain (e.g. `results.ourleague.com`) or the free GitHub address?

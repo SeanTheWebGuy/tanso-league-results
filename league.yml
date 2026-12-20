@@ -45,3 +45,4 @@ car_change:
   penalty: 20
 drop_rounds: 2
 min_laps_percent: 75
+overall_table: true

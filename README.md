@@ -46,7 +46,7 @@ To remove a penalty, delete its entry and save.
 
 ### Set up the entry list
 
-Each season has an **Entry list** with every driver and their class (**Elite**, **PRO** or **AM**). Points are scored by position within each class, and each class has its own championship table.
+Each season has an **Entry list** with every driver and their class (**Elite**, **PRO** or **AM**). Points are scored by position within each class, and each class has its own championship table. There's also an **Overall** championship that scores everyone together by overall finishing position, ignoring class; switch it off under **League settings → Overall championship** if you don't want it.
 
 1. Open the season and go to **Entry list**.
 2. Add an entry for each driver: their name, their **iRacing customer ID** (on their iRacing profile; optional, but it makes matching certain) and their class.
@@ -75,7 +75,7 @@ Car changes are spotted automatically from the iRacing results. Under the curren
 
 ### Plan the season
 
-Open the season and add a round under **Schedule and results** for each race, with its track and date. Rounds without a results file show as upcoming on the site.
+Open the season and add a round under **Schedule and results** for each race, with its track and date. If a round uses a different car to the rest of the season (like the festive races), fill in its **Car** too. Rounds without a results file show as upcoming on the site.
 
 ### Start a new season
 
@@ -140,4 +140,4 @@ npm run preview
 | `build.js` | Reads everything above and writes `dist/`, including `checks.html` |
 | `style.css` | All styling |
 
-A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds` or `min_laps_percent` by adding them to its `.yml` file by hand (Pages CMS keeps them when saving); see `seasons/festive-fun-races-2026.yml`. `BUILD_DATE=2027-01-01 node build.js` builds the site as it will look on that date. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.
+A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds`, `min_laps_percent` or `overall_table` by adding them to its `.yml` file by hand (Pages CMS keeps them when saving); see `seasons/festive-fun-races-2026.yml`. `BUILD_DATE=2027-01-01 node build.js` builds the site as it will look on that date. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.

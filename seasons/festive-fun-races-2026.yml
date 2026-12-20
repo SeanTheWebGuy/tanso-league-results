@@ -12,8 +12,10 @@ entries: []
 rounds:
   - track: Oulton Park Circuit – International without Brittens
     date: '2026-12-21'
+    car: BMW M2
     results: ''
   - track: Circuito de Navarra – Speed Circuit
     date: '2026-12-28'
+    car: Radical SR8
     results: ''
 penalties: []

@@ -268,3 +268,17 @@ test('seasons are ordered by first race, and the home page follows the next race
   assert.equal(at('2027-01-01'), 'season-14');
   assert.equal(at('2027-06-01'), 'season-14'); // nothing upcoming: latest season
 });
+
+test('overall option: everyone scored by overall position, ignoring class, incl. drivers not entered', () => {
+  const json = iracing({ 1: { incidents: 2 }, 3: { incidents: 4 } }); // only Bravo is clean
+  const race = parseIracingResult(json);
+  const { rows } = scoreRound(race, classRules, [], entries, { overall: true });
+  const get = (n) => rows.find((r) => r.name === n);
+  assert.equal(get('Alpha').points, 40);
+  assert.equal(get('Bravo Tidy').points, 34 + 3); // 2nd overall, clean within 30s
+  assert.equal(get('Bravo Tidy').cls, 'AM'); // class badge still known
+  assert.equal(get('Charlie').points, 30);
+  assert.equal(get('Echo').points, 0); // not classified (10/20 laps), but scored like anyone else
+  const { rows: classRows } = scoreRound(parseIracingResult(json), classRules, [], entries);
+  assert.equal(classRows.find((r) => r.name === 'Bravo Tidy').points, 40 + 3); // class run unchanged
+});
