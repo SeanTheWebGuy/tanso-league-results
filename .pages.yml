@@ -66,7 +66,7 @@ content:
         label: Season name
         type: string
         required: true
-        description: 'e.g. **Season 15**. Seasons are ordered by their number, and the newest is the home page.'
+        description: 'e.g. **Season 15** or **Festive Fun Races**. Seasons are listed by the date of their first round. The home page shows whichever season has the next race.'
       - name: car
         label: Car or class
         type: string

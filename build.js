@@ -18,6 +18,7 @@ import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv, mergeEntries } from './lib/entries.js';
+import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks,
 } from './lib/render.js';
@@ -127,7 +128,7 @@ for (const file of seasonFiles) {
     if (e.class && !classes.includes(e.class)) problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of the league's classes (${classes.join(', ')}).`);
   }
   const penalties = (cfg.penalties ?? []).filter((p) => p && (p.driver || p.round));
-  const schedule = (cfg.rounds ?? []).map((r, i) => ({ number: i + 1, track: r?.track, date: isoDate(r?.date), results: r?.results }));
+  const schedule = (cfg.rounds ?? []).map((r, i) => ({ number: i + 1, track: r?.track ? String(r.track).trim() : '', date: isoDate(r?.date), results: r?.results }));
 
   const rounds = [];
   for (const s of schedule) {
@@ -195,8 +196,13 @@ for (const file of seasonFiles) {
   console.log(`✓ ${label}: ${rounds.length}/${totalRounds} rounds, ${drivers} drivers`);
 }
 
-const current = seasons.find((s) => s.id === league.current_season) ?? seasons.at(-1);
-write('seasons.html', renderSeasons({ league, seasons, current }));
+// Seasons are ordered by their first race. The home page shows the season with the
+// next race (or one raced in the last 3 days); the site rebuilds daily so this moves on
+// by itself. league.yml's current_season can pin a season instead.
+const today = process.env.BUILD_DATE || ukToday();
+const ordered = orderSeasons(seasons);
+const current = ordered.find((s) => s.id === league.current_season) ?? pickCurrentSeason(ordered, today);
+write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
 

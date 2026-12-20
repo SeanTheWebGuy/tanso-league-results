@@ -252,3 +252,19 @@ test('typed entries win over the file for the same driver', async () => {
   );
   assert.deepEqual(merged.map((e) => `${e.name}:${e.class}`), ['Jim M:Elite', 'Tim Reid:AM', 'New Driver:AM']);
 });
+
+// ── Season order and home page ────────────────────────────────────
+test('seasons are ordered by first race, and the home page follows the next race', async () => {
+  const { orderSeasons, pickCurrentSeason } = await import('../lib/seasons.js');
+  const festive = { id: 'festive', schedule: [{ date: '2026-12-21' }, { date: '2026-12-28' }] };
+  const s14 = { id: 'season-14', schedule: [{ date: '2027-01-04' }, { date: '2027-03-08' }] };
+  const old = { id: 'season-13', schedule: [{ date: '2026-09-07' }, { date: '2026-11-23' }] };
+  const ordered = orderSeasons([festive, s14, old]);
+  assert.deepEqual(ordered.map((s) => s.id), ['season-13', 'festive', 'season-14']);
+  const at = (d) => pickCurrentSeason(ordered, d).id;
+  assert.equal(at('2026-12-20'), 'festive'); // next race is festive round 1
+  assert.equal(at('2026-12-28'), 'festive'); // race day
+  assert.equal(at('2026-12-31'), 'festive'); // 3 days after the final
+  assert.equal(at('2027-01-01'), 'season-14');
+  assert.equal(at('2027-06-01'), 'season-14'); // nothing upcoming: latest season
+});

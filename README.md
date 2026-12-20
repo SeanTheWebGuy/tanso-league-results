@@ -79,7 +79,11 @@ Open the season and add a round under **Schedule and results** for each race, wi
 
 ### Start a new season
 
-Open **Seasons** and click **Start a new season**. Name it with its number, e.g. "Season 15". The newest season becomes the site's home page, and older ones stay available under **Seasons**.
+Open **Seasons** and click **Start a new season**. Name it with its number, e.g. "Season 15". One-off events work the same way, e.g. "Festive Fun Races 2027".
+
+Seasons are listed by the date of their first race. The home page shows whichever season has the next race, and stays on a season for 3 days after its final race so the results are easy to find. The site rebuilds itself every night, so the home page moves on by itself. Older seasons stay available under **Seasons**.
+
+**The same entry list for two events:** upload the CSV once, then pick the same file under **Entry list file (CSV)** in both seasons.
 
 ### Check everything worked
 
@@ -131,8 +135,9 @@ npm run preview
 | `lib/iracing.js` | Reads the iRacing results JSON |
 | `lib/scoring.js` | Points, bonuses, penalties, drop rounds, standings |
 | `lib/entries.js` | Reads entry list CSV files and merges them with typed-in entries |
+| `lib/seasons.js` | Orders seasons by date and picks the one the home page shows |
 | `lib/render.js` | HTML templates |
 | `build.js` | Reads everything above and writes `dist/`, including `checks.html` |
 | `style.css` | All styling |
 
-A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds` or `min_laps_percent` by adding them to its `.yml` file by hand. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.
+A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds` or `min_laps_percent` by adding them to its `.yml` file by hand (Pages CMS keeps them when saving); see `seasons/festive-fun-races-2026.yml`. `BUILD_DATE=2027-01-01 node build.js` builds the site as it will look on that date. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.

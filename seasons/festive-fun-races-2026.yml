@@ -1,0 +1,19 @@
+name: Festive Fun Races 2026
+car: ''
+# Event rules that differ from League settings (kept when saved in Pages CMS):
+# both races count, and no car change penalties as these are single-car races.
+drop_rounds: 0
+car_change:
+  free_changes: 0
+  free_until_round: 0
+  penalty: 0
+entries_file: ''
+entries: []
+rounds:
+  - track: Oulton Park Circuit – International without Brittens
+    date: '2026-12-21'
+    results: ''
+  - track: Circuito de Navarra – Speed Circuit
+    date: '2026-12-28'
+    results: ''
+penalties: []

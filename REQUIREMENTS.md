@@ -30,6 +30,8 @@ A slimmed-down replacement for iRLeagueManager, built only for what our league u
 | R17 | Driver classes | Elite, PRO, AM, set per driver on each season's entry list and fixed for the season |
 | R19 | Entry list upload | CSV upload (e.g. Google Form export) alongside typed-in entries; typed-in entries win; personal-detail columns flagged |
 | R18 | Car change rule | Detected automatically; one free change in rounds 1 to 3, any other change -20 pts |
+| R20 | One-off events | e.g. Festive Fun Races: own schedule, tables and rules (no drops, no car change penalty) |
+| R21 | Home page follows the calendar | Shows the season with the next race (3 days' grace after a final); rebuilt nightly |
 | R16 | League branding | TRG logo and colours; iRacing credited in the footer |
 
 ## Out of scope (deliberately dropped from iRLeagueManager)
