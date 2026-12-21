@@ -5,7 +5,7 @@ car_change:
   penalty: 0
 name: Festive Fun Races 2026
 car: ""
-entries_file: ""
+entries_file: /entry-lists/eventresult_90914180_0.csv
 entries: []
 rounds:
   - track: Oulton Park Circuit – International without Brittens
