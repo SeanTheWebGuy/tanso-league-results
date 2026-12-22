@@ -84,26 +84,26 @@ content:
           extensions: [csv]
       - name: entries
         label: Entry list
-        description: 'Every driver racing this season and their class. You can type them in here, upload a file above, or both. Points are scored within each class, and each class has its own championship.'
+        description: 'Every driver racing this season. Pick them from **League members** (add new drivers there first); their name and class come from their member record. You can pick drivers here, upload a file above, or both.'
         type: object
         list:
           collapsible:
             collapsed: true
-            summary: '{fields.name} ({fields.class})'
+            summary: 'iRacing ID {fields.member} {fields.class}'
         fields:
-          - name: name
-            label: Driver name
-            type: string
+          - name: member
+            label: Driver
+            type: reference
             required: true
-            description: Shown on the site. Their iRacing name is fine; you can tidy it, e.g. "Matthew Massey" instead of "Matthew Massey3".
-          - name: iracing_id
-            label: iRacing customer ID
-            type: number
-            description: Optional but recommended, especially if you change their name. It's on their iRacing profile.
+            options:
+              collection: members
+              value: '{fields.iracing_id}'
+              label: '{fields.name} ({fields.class})'
+              search: name,iracing_id
           - name: class
-            label: Class
+            label: Class for this season only (optional)
             type: select
-            required: true
+            description: Leave empty to use their class from League members. Only set this if they race in a different class this season.
             options:
               values: [Elite, PRO, AM]
       - name: rounds
@@ -274,6 +274,27 @@ content:
             description: Set to 0 to switch the rule off.
             options:
               min: 0
+      - name: class_by_irating
+        label: Suggested class by iRating
+        description: Used to suggest a class for each driver on the members page. A driver gets the highest class whose minimum iRating they reach. Only a guide; the class in League members decides.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.class}: {fields.min_irating}+'
+        fields:
+          - name: class
+            label: Class
+            type: select
+            required: true
+            options:
+              values: [Elite, PRO, AM]
+          - name: min_irating
+            label: Minimum iRating
+            type: number
+            required: true
+            options:
+              min: 0
       - name: overall_table
         label: Overall championship
         type: boolean
@@ -292,3 +313,65 @@ content:
         options:
           min: 0
           max: 100
+  - name: members
+    label: League members
+    icon: UserGroup
+    type: collection
+    path: members
+    format: yaml
+    subfolders: false
+    filename: '{iracing_id}-{name}.yml'
+    create:
+      label: Add a member
+    view:
+      primary: name
+      fields: [name, class, iracing_id]
+      sort: [name, class]
+      search: [name, iracing_id]
+      default:
+        sort: name
+        order: asc
+    fields:
+      - name: name
+        label: Driver name
+        type: string
+        required: true
+        description: As shown on the site. You can tidy their iRacing name, e.g. "Matthew Massey" instead of "Matthew Massey3".
+      - name: iracing_id
+        label: iRacing customer ID
+        type: number
+        required: true
+        description: On their iRacing profile. Used to match them to results, so it must be right.
+      - name: class
+        label: Class
+        type: select
+        required: true
+        description: 'The class they race in; the admins have the final say. Used for every season they''re entered in, unless the season sets a class for them. Each driver''s latest iRating and suggested class are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+        options:
+          values: [Elite, PRO, AM]
+      - name: requested_class
+        label: Class they asked for (optional)
+        type: select
+        description: If the driver asked for a class, e.g. to race as AM despite their iRating. For the admins' reference only.
+        options:
+          values: [Elite, PRO, AM]
+      - name: class_history
+        label: Class in earlier seasons
+        description: 'Only needed when a driver moves class. **Before** changing their class above, add each season they''ve already raced and the class they raced in, so those results stay as they were.'
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.season}: {fields.class}'
+        fields:
+          - name: season
+            label: Season name
+            type: string
+            required: true
+            description: Exactly as it's named under Seasons, e.g. Festive Fun Races 2026.
+          - name: class
+            label: Class
+            type: select
+            required: true
+            options:
+              values: [Elite, PRO, AM]

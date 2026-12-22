@@ -18,7 +18,8 @@ You'll get an email invitation from Pages CMS. Open the link and sign in with **
 The menu on the left has:
 
 - **Seasons**: each season's entry list, schedule, results files and penalties
-- **League settings**: league name, logo, points, clean race bonus and car change rule
+- **League settings**: league name, logo, menu links, points, clean race bonus, car change rule and iRating bands
+- **League members**: every driver in the league, with their iRacing ID and class
 - **Publish site now**: only needed if an update doesn't appear
 
 ### After a race: add the results
@@ -44,15 +45,22 @@ The results page and standings update about a minute later.
 
 To remove a penalty, delete its entry and save.
 
+### League members and classes
+
+**League members** holds every driver once: their name as shown on the site, their **iRacing customer ID** (on their iRacing profile) and their class (**Elite**, **PRO** or **AM**). Change a driver's class here and it applies to every season they're entered in.
+
+The admins have the final say on class. To help, the [members page](https://results.tansoracinggroup.co.uk/members.html) (for admins, not linked from the site) shows each driver's iRating from their most recent league race and the class it suggests (set the bands under **League settings → Suggested class by iRating**). A red ≠ marks drivers whose class differs from the suggestion, e.g. someone who asked to race AM. Record that under **Class they asked for**. The page also lists drivers who raced or were entered but aren't members yet.
+
+**Moving a driver to a new class between seasons:** before changing their class, open **Class in earlier seasons** on their record and add each season they've already raced with the class they raced in. That keeps those seasons' results as they were.
+
 ### Set up the entry list
 
-Each season has an **Entry list** with every driver and their class (**Elite**, **PRO** or **AM**). Points are scored by position within each class, and each class has its own championship table. There's also an **Overall** championship that scores everyone together by overall finishing position, ignoring class; switch it off under **League settings → Overall championship** if you don't want it.
+Each season has an **Entry list** of the drivers racing that season. Points are scored by position within each class, and each class has its own championship table. There's also an **Overall** championship that scores everyone together by overall finishing position, ignoring class; switch it off under **League settings → Overall championship** if you don't want it.
 
-1. Open the season and go to **Entry list**.
-2. Add an entry for each driver: their name, their **iRacing customer ID** (on their iRacing profile; optional, but it makes matching certain) and their class.
-3. Click **Save**.
-
-The name you enter is the one shown on the site, so you can tidy iRacing's version (e.g. "Matthew Massey" instead of "Matthew Massey3"). If you change the name, add their iRacing ID too.
+1. If a driver is new, add them under **League members** first.
+2. Open the season and go to **Entry list**. Add an entry for each driver and pick them from the list; start typing their name or iRacing ID to search.
+3. Leave **Class for this season only** empty unless they race in a different class just this season.
+4. Click **Save**.
 
 #### Or upload the entry list as a spreadsheet
 
@@ -63,7 +71,7 @@ Instead of typing every driver in, you can upload a CSV file:
 3. Save it as CSV: in Google Sheets, **File → Download → Comma-separated values (.csv)**; in Excel, **Save As → CSV**.
 4. Open the season and, under **Entry list file (CSV)**, upload the file. Click **Save**.
 
-You can use the file and type entries in by hand as well. If a driver is in both, the typed-in entry wins, which is a quick way to correct one driver's class without uploading the whole file again. To update the list later, upload a new file and pick it instead of the old one.
+You can use the file and pick drivers by hand as well. For drivers who are league members, their name and class come from **League members**, so the class in the file (what they asked for) only counts for drivers who aren't members yet; the members page shows when the two differ. To update the list later, upload a new file and pick it instead of the old one.
 
 Anything in the file that can't be used, such as an unknown class, is listed on the checks page.
 

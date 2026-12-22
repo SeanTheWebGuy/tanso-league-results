@@ -17,10 +17,11 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
-import { readEntryCsv, mergeEntries } from './lib/entries.js';
+import { readEntryCsv } from './lib/entries.js';
+import { readMembers, resolveEntries, suggestClass } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -96,6 +97,22 @@ league.links = (league.links ?? []).filter((l) => l && (l.label || l.url)).flatM
 const classes = (league.classes ?? []).map((c) => String(c).trim()).filter(Boolean);
 const classMode = classes.length > 0;
 
+// ── League members ───────────────────────────────────────────────
+// One file per driver in members/, managed in Pages CMS under League members.
+const memberFiles = fs.existsSync(path.join(ROOT, 'members'))
+  ? fs.readdirSync(path.join(ROOT, 'members')).filter((f) => /\.ya?ml$/.test(f)).sort()
+  : [];
+const { members, problems: memberProblems } = readMembers(
+  memberFiles.map((f) => ({ ...readYaml(`members/${f}`, {}), file: f })),
+  classes,
+);
+for (const p of memberProblems) problem('League members', p);
+// iRating bands for suggesting a class, e.g. Elite 2501+, PRO 1500+, AM below.
+const bands = (league.class_by_irating ?? []).filter((b) => b && b.class);
+const ratings = new Map(); // custId -> { irating, date, where }, from the most recent race
+const usage = new Map(); // custId -> [{ season, class, classFrom, fileClass }]
+const nonMembers = new Map(); // custId or name -> { name, iracing_id, seasons: Set, fileClass }
+
 // ── Output folder ────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -123,16 +140,34 @@ for (const file of seasonFiles) {
     ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change', 'overall_table'].includes(k) && v !== '' && v != null)),
     bonus: { ...league.bonus, ...cfg.bonus },
   };
-  let entries = classMode ? (cfg.entries ?? []).filter((e) => e && (e.name || e.iracing_id)) : null;
-  // Drivers from an uploaded CSV file; entries typed into Pages CMS win if a driver is in both.
+  // The entry list: drivers picked in Pages CMS plus any uploaded CSV file, with
+  // names and classes from the members list (see lib/members.js for which class wins).
+  let entries = null;
+  let fromFile = [];
   if (classMode && cfg.entries_file) {
     const rel = repoPath(cfg.entries_file);
     try {
-      const { entries: fromFile, problems: fileProblems } = readEntryCsv(fs.readFileSync(path.join(ROOT, rel), 'utf8'), classes);
+      const { entries: rows, problems: fileProblems } = readEntryCsv(fs.readFileSync(path.join(ROOT, rel), 'utf8'), classes);
       for (const p of fileProblems) problem(label, p);
-      entries = mergeEntries(entries, fromFile);
+      fromFile = rows;
     } catch (e) {
       problem(label, e.code === 'ENOENT' ? "the entry list file couldn't be found. Try uploading it again." : `the entry list file couldn't be read (${e.message}).`);
+    }
+  }
+  if (classMode) {
+    const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, members, season: { id, name: label } });
+    for (const p of resolved.problems) problem(label, p);
+    entries = resolved.entries;
+    for (const e of entries) {
+      if (e.memberId) {
+        if (!usage.has(e.memberId)) usage.set(e.memberId, []);
+        usage.get(e.memberId).push({ season: label, seasonId: id, class: e.class, classFrom: e.classFrom, fileClass: e.fileClass });
+      } else {
+        const key = e.iracing_id ?? e.name;
+        if (!nonMembers.has(key)) nonMembers.set(key, { name: e.name, iracing_id: e.iracing_id, seasons: new Set() });
+        Object.assign(nonMembers.get(key), { fileClass: e.class });
+        nonMembers.get(key).seasons.add(label);
+      }
     }
   }
   for (const e of entries ?? []) {
@@ -165,10 +200,22 @@ for (const file of seasonFiles) {
       problem(where, `${why}, so this round was left out. Try uploading the JSON from iRacing again.`);
       continue;
     }
-    for (const row of race.rows) row.iracingName = row.name;
+    for (const row of race.rows) {
+      row.iracingName = row.name;
+      const when = race.date ?? s.date ?? '';
+      if (row.irating && (!ratings.has(row.custId) || when >= ratings.get(row.custId).date)) {
+        ratings.set(row.custId, { irating: row.irating, date: when, where: `${label}, round ${s.number}` });
+      }
+    }
     const roundPens = penalties.filter((p) => num(p.round) === s.number);
     const { rows, warnings } = scoreRound(race, rules, roundPens, entries);
     for (const w of warnings) problem(where, w);
+    // Drivers who raced without an entry: listed on the members page so they're easy to add.
+    for (const r of rows) {
+      if (r.entry || members.some((m) => m.iracing_id === r.custId)) continue;
+      if (!nonMembers.has(r.custId)) nonMembers.set(r.custId, { name: r.name, iracing_id: r.custId, seasons: new Set() });
+      nonMembers.get(r.custId).seasons.add(label);
+    }
     if (overall) {
       // Scored separately from a fresh copy, so class and overall points don't mix.
       const overallRace = parseIracingResult(json, rel);
@@ -253,6 +300,20 @@ const current = ordered.find((s) => s.id === league.current_season) ?? pickCurre
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
+write('members.html', renderMembers({
+  league,
+  current,
+  classes,
+  members: members.map((m) => {
+    const r = ratings.get(m.iracing_id);
+    return { ...m, rating: r, suggested: suggestClass(r?.irating, bands), seasons: usage.get(m.iracing_id) ?? [] };
+  }),
+  others: [...nonMembers.values()].map((n) => {
+    const r = n.iracing_id ? ratings.get(n.iracing_id) : null;
+    return { ...n, seasons: [...n.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
+  }),
+  bands,
+}));
 
 // Shown on the workflow run page in GitHub and Pages CMS.
 if (process.env.GITHUB_STEP_SUMMARY) {

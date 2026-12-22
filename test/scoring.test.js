@@ -282,3 +282,57 @@ test('overall option: everyone scored by overall position, ignoring class, incl.
   const { rows: classRows } = scoreRound(parseIracingResult(json), classRules, [], entries);
   assert.equal(classRows.find((r) => r.name === 'Bravo Tidy').points, 40 + 3); // class run unchanged
 });
+
+test('members: tidy list, flag missing and duplicate iRacing IDs, normalise classes', async () => {
+  const { readMembers } = await import('../lib/members.js');
+  const { members, problems } = readMembers(
+    [
+      { name: 'Ann', iracing_id: 11, class: 'pro' },
+      { name: 'No Id', class: 'AM' },
+      { name: 'Twin', iracing_id: '11', class: 'AM' },
+      { name: 'Bob', iracing_id: 12, class: 'Gold', class_history: [{ season: 'Season 13', class: 'Elite' }] },
+    ],
+    ['Elite', 'PRO', 'AM'],
+  );
+  assert.deepEqual(members.map((m) => [m.name, m.class]), [['Ann', 'PRO'], ['Bob', null]]);
+  assert.equal(members[1].history[0].class, 'Elite');
+  assert.equal(problems.length, 3); // no ID, duplicate ID, unknown class
+});
+
+test('members: season entry class order is season > history > member > file', async () => {
+  const { readMembers, resolveEntries } = await import('../lib/members.js');
+  const classes = ['Elite', 'PRO', 'AM'];
+  const { members } = readMembers(
+    [
+      { name: 'Ann Lee', iracing_id: 11, class: 'PRO' },
+      { name: 'Bob Ray', iracing_id: 12, class: 'PRO', class_history: [{ season: 'Season 13', class: 'AM' }] },
+      { name: 'Cat Fox', iracing_id: 13, class: 'Elite' },
+    ],
+    classes,
+  );
+  const fromFile = [
+    { name: 'Ann Lee2', iracing_id: 11, class: 'AM' }, // asked for AM on the form
+    { name: 'Dan New', iracing_id: 14, class: 'AM' }, // not a member yet
+  ];
+  const typed = [{ member: '13', class: 'PRO' }, { member: '12' }, { member: '99' }];
+  const { entries, problems } = resolveEntries({ typed, fromFile, members, season: { id: 'season-13', name: 'Season 13' } });
+  const get = (id) => entries.find((e) => e.iracing_id === id);
+  assert.deepEqual([get(13).class, get(13).classFrom], ['PRO', 'season']);
+  assert.deepEqual([get(12).class, get(12).classFrom], ['AM', 'history']);
+  assert.deepEqual([get(11).class, get(11).classFrom, get(11).fileClass, get(11).name], ['PRO', 'member', 'AM', 'Ann Lee']);
+  assert.deepEqual([get(14).class, get(14).classFrom, get(14).memberId], ['AM', 'file', null]);
+  assert.equal(problems.length, 1); // member 99 doesn't exist
+  // In another season Bob's history doesn't apply.
+  const other = resolveEntries({ typed: [{ member: '12' }], members, season: { id: 's14', name: 'Season 14' } });
+  assert.equal(other.entries[0].class, 'PRO');
+});
+
+test('members: class suggested from iRating bands', async () => {
+  const { suggestClass } = await import('../lib/members.js');
+  const bands = [{ class: 'AM', min_irating: 0 }, { class: 'Elite', min_irating: 2501 }, { class: 'PRO', min_irating: 1500 }];
+  assert.equal(suggestClass(2501, bands), 'Elite');
+  assert.equal(suggestClass(2500, bands), 'PRO');
+  assert.equal(suggestClass(1500, bands), 'PRO');
+  assert.equal(suggestClass(1499, bands), 'AM');
+  assert.equal(suggestClass(null, bands), null);
+});

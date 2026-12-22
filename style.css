@@ -170,6 +170,9 @@ footer .legal { font-size: .72rem; max-width: 46rem; margin: .6rem auto 0; }
 .cls-am { background: #4b5563; }
 .cls-overall { background: linear-gradient(90deg, var(--red), var(--blue)); }
 td.opts { font-weight: 700; }
+.small { font-size: .82rem; }
+.flag { color: var(--red); font-weight: 800; }
+.members td { vertical-align: top; }
 td.clspos { white-space: nowrap; }
 td.clspos span:last-child { font-weight: 700; margin-left: .2rem; }
 h2 .cls { font-size: .8rem; margin-right: .35rem; }
