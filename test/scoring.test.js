@@ -344,3 +344,12 @@ test('entry file: Google Form class labels with iRating hints are understood', a
   assert.equal(matchClass('PRO (1500 - 2500 iRating)', classes), 'PRO');
   assert.equal(matchClass('AM (Under 1500 iRating)', classes), 'AM');
 });
+
+test('entry file: Google Form question headings are recognised', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = 'Timestamp,Your name as it appears on iRacing,What is your iRacing customer ID?,Current iRating,Which class are you applying for?\n'
+    + '01/12/2026 10:00:00,Ann Lee,123456,1600,PRO (1500 - 2500 iRating)';
+  const { entries, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class]), [['Ann Lee', 123456, 'PRO']]);
+  assert.equal(problems.length, 0);
+});
