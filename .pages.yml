@@ -88,7 +88,7 @@ content:
         description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID and class (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour. Drivers who are League members are entered automatically; anyone new waits on [the members page](https://results.tansoracinggroup.co.uk/members.html) until you add them to League members.'
       - name: entries
         label: Entry list
-        description: 'Every driver racing this season. Pick them from **League members** (add new drivers there first); their name and class come from their member record. You can pick drivers here, upload a file above, or both.'
+        description: 'Every driver racing this season. Pick them from **League members** (add new drivers there first); their name and class come from their member record. You can pick drivers here, upload a file above, or both. Sign-ups waiting for approval are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
         type: object
         list:
           collapsible:
@@ -193,6 +193,7 @@ content:
         label: League name
         type: string
         required: true
+        description: '**Admin pages:** [League members page](https://results.tansoracinggroup.co.uk/members.html) (iRatings, suggested classes, sign-ups awaiting approval) · [Checks page](https://results.tansoracinggroup.co.uk/checks.html)'
       - name: logo
         label: Logo
         type: image
@@ -340,7 +341,7 @@ content:
         label: Driver name
         type: string
         required: true
-        description: As shown on the site. You can tidy their iRacing name, e.g. "Matthew Massey" instead of "Matthew Massey3".
+        description: 'As shown on the site. You can tidy their iRacing name, e.g. "Matthew Massey" instead of "Matthew Massey3". New sign-ups waiting for approval, with their iRacing IDs, are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
       - name: iracing_id
         label: iRacing customer ID
         type: number
