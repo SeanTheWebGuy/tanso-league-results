@@ -336,3 +336,11 @@ test('members: class suggested from iRating bands', async () => {
   assert.equal(suggestClass(1499, bands), 'AM');
   assert.equal(suggestClass(null, bands), null);
 });
+
+test('entry file: Google Form class labels with iRating hints are understood', async () => {
+  const { matchClass } = await import('../lib/entries.js');
+  const classes = ['Elite', 'PRO', 'AM'];
+  assert.equal(matchClass('Elite (Over 2501 iRating)', classes), 'Elite');
+  assert.equal(matchClass('PRO (1500 - 2500 iRating)', classes), 'PRO');
+  assert.equal(matchClass('AM (Under 1500 iRating)', classes), 'AM');
+});
