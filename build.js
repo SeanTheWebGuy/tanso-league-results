@@ -346,6 +346,7 @@ write('members.html', renderMembers({
     return { ...a, seasons: [...a.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
   }),
   bands,
+  seasons: ordered.map((x) => ({ id: x.id, name: x.name })),
 }));
 
 // Shown on the workflow run page in GitHub and Pages CMS.
