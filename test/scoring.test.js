@@ -364,3 +364,28 @@ test("entry file: TRG's Google Form headings (\"provide\" isn't an ID column)", 
   assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class]), [['Ann Lee2', 123456, 'PRO'], ['Bob Ray', 654321, 'Elite']]);
   assert.equal(problems.length, 0);
 });
+
+test('google sheet: publish links become CSV download links', async () => {
+  const { sheetCsvUrl } = await import('../lib/sheets.js');
+  const key = '2PACX-abc';
+  const csv = `https://docs.google.com/spreadsheets/d/e/${key}/pub?gid=1001&single=true&output=csv`;
+  assert.equal(sheetCsvUrl(`https://docs.google.com/spreadsheets/d/e/${key}/pubhtml?gid=1001&single=true`), csv);
+  assert.equal(sheetCsvUrl(csv), csv);
+  assert.equal(sheetCsvUrl(` https://docs.google.com/spreadsheets/d/e/${key}/pubhtml?gid=1001 `), `https://docs.google.com/spreadsheets/d/e/${key}/pub?gid=1001&output=csv&single=true`);
+  assert.equal(sheetCsvUrl('not a link'), null);
+});
+
+test('google sheet: members are entered, new sign-ups wait for approval', async () => {
+  const { readMembers, resolveEntries } = await import('../lib/members.js');
+  const { members } = readMembers([{ name: 'Ann Lee', iracing_id: 11, class: 'PRO' }], ['Elite', 'PRO', 'AM']);
+  const fromSheet = [
+    { name: 'Ann Lee2', iracing_id: 11, class: 'AM' },
+    { name: 'Dan New', iracing_id: 14, class: 'AM' },
+    { name: 'Dan New', iracing_id: 14, class: 'AM' }, // signed up twice
+    { name: 'Eve Csv', iracing_id: 15, class: 'Elite' }, // also in the uploaded file
+  ];
+  const fromFile = [{ name: 'Eve Csv', iracing_id: 15, class: 'Elite' }];
+  const { entries, awaiting } = resolveEntries({ fromSheet, fromFile, members, season: { id: 's', name: 'S' } });
+  assert.deepEqual(entries.map((e) => [e.name, e.class, e.fileClass]), [['Eve Csv', 'Elite', 'Elite'], ['Ann Lee', 'PRO', 'AM']]);
+  assert.deepEqual(awaiting, [{ name: 'Dan New', iracing_id: 14, class: 'AM' }]);
+});

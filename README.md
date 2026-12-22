@@ -62,6 +62,16 @@ Each season has an **Entry list** of the drivers racing that season. Points are 
 3. Leave **Class for this season only** empty unless they race in a different class just this season.
 4. Click **Save**.
 
+#### Sign-ups from the Google Form
+
+A season can read sign-ups straight from the Google Form's response sheet, every hour:
+
+1. In the response sheet, use a tab that shows **only** name, iRacing ID and class (never email addresses: a published tab can be seen by anyone with the link).
+2. **File → Share → Publish to web**, pick that tab, and copy the link.
+3. Open the season and paste the link into **Google Sheet sign-ups (published link)**. Click **Save**.
+
+Drivers who are already **League members** are entered automatically, with the class from their member record; the division they chose shows as "asked for" on the [members page](https://results.tansoracinggroup.co.uk/members.html). New drivers wait under **Awaiting approval** on that page, and the checks page lists them too. To approve one, add them under **League members** with the class you've decided, and they're entered from the next update. If the published tab ever shows an email column, the site refuses to use it and says so on the checks page.
+
 #### Or upload the entry list as a spreadsheet
 
 Instead of typing every driver in, you can upload a CSV file:

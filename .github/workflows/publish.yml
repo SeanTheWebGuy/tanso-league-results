@@ -7,10 +7,11 @@ name: Publish results
 on:
   push:
     branches: [main]
-  # Daily rebuild, so the home page moves on to the next season and the
-  # "next round" card stays current even when nobody saves anything.
+  # Hourly rebuild, so Google Sheet sign-ups appear within the hour, the home
+  # page moves on to the next season and the "next round" card stays current
+  # even when nobody saves anything.
   schedule:
-    - cron: '13 0 * * *'
+    - cron: '13 * * * *'
   workflow_dispatch:
     inputs:
       payload:

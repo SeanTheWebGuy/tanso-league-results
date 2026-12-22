@@ -19,6 +19,7 @@ import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv } from './lib/entries.js';
 import { readMembers, resolveEntries, suggestClass } from './lib/members.js';
+import { fetchSheet } from './lib/sheets.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers,
@@ -112,6 +113,7 @@ const bands = (league.class_by_irating ?? []).filter((b) => b && b.class);
 const ratings = new Map(); // custId -> { irating, date, where }, from the most recent race
 const usage = new Map(); // custId -> [{ season, class, classFrom, fileClass }]
 const nonMembers = new Map(); // custId or name -> { name, iracing_id, seasons: Set, fileClass }
+const awaiting = new Map(); // sign-ups from a Google Sheet who aren't members yet
 
 // ── Output folder ────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -154,10 +156,36 @@ for (const file of seasonFiles) {
       problem(label, e.code === 'ENOENT' ? "the entry list file couldn't be found. Try uploading it again." : `the entry list file couldn't be read (${e.message}).`);
     }
   }
+  // Sign-ups from a published Google Sheet tab (only name, iRacing ID and class: never
+  // personal details). Read fresh on every build and never saved to the repository.
+  let fromSheet = [];
+  if (classMode && cfg.entries_sheet) {
+    try {
+      const text = await fetchSheet(cfg.entries_sheet);
+      const { entries: rows, problems: sheetProblems, personal } = readEntryCsv(text, classes);
+      const say = (p) => p.replace(/the entry list file/g, 'the Google Sheet').replace(/line (\d+) of the Google Sheet/, 'row $1 of the Google Sheet');
+      if (personal.length) {
+        problem(label, `the Google Sheet shows ${personal.map((p) => `"${p.trim()}"`).join(', ')}, which anyone with the link can see, so it wasn't used. Unpublish it, and publish a tab with only name, iRacing ID and class instead.`);
+      } else {
+        for (const p of sheetProblems) problem(label, say(p));
+        fromSheet = rows;
+      }
+    } catch (e) {
+      problem(label, `${e.message}, so no sign-ups were added from it this time.`);
+    }
+  }
   if (classMode) {
-    const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, members, season: { id, name: label } });
+    const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, fromSheet, members, season: { id, name: label } });
     for (const p of resolved.problems) problem(label, p);
     entries = resolved.entries;
+    for (const a of resolved.awaiting) {
+      const key = a.iracing_id ?? a.name;
+      if (!awaiting.has(key)) awaiting.set(key, { ...a, seasons: new Set() });
+      awaiting.get(key).seasons.add(label);
+    }
+    if (resolved.awaiting.length) {
+      problem(label, `${resolved.awaiting.length} driver${resolved.awaiting.length > 1 ? 's have' : ' has'} signed up on the Google Sheet and ${resolved.awaiting.length > 1 ? 'are' : 'is'} waiting for approval: ${resolved.awaiting.map((a) => a.name || a.iracing_id).join(', ')}. To approve, add them under League members with their class. They're listed on the members page.`);
+    }
     for (const e of entries) {
       if (e.memberId) {
         if (!usage.has(e.memberId)) usage.set(e.memberId, []);
@@ -308,9 +336,13 @@ write('members.html', renderMembers({
     const r = ratings.get(m.iracing_id);
     return { ...m, rating: r, suggested: suggestClass(r?.irating, bands), seasons: usage.get(m.iracing_id) ?? [] };
   }),
-  others: [...nonMembers.values()].map((n) => {
+  others: [...nonMembers.values()].filter((n) => !awaiting.has(n.iracing_id ?? n.name)).map((n) => {
     const r = n.iracing_id ? ratings.get(n.iracing_id) : null;
     return { ...n, seasons: [...n.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
+  }),
+  awaiting: [...awaiting.values()].map((a) => {
+    const r = a.iracing_id ? ratings.get(a.iracing_id) : null;
+    return { ...a, seasons: [...a.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
   }),
   bands,
 }));

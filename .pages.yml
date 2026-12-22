@@ -82,6 +82,10 @@ content:
         options:
           media: entry_lists
           extensions: [csv]
+      - name: entries_sheet
+        label: Google Sheet sign-ups (published link)
+        type: string
+        description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID and class (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour. Drivers who are League members are entered automatically; anyone new waits on [the members page](https://results.tansoracinggroup.co.uk/members.html) until you add them to League members.'
       - name: entries
         label: Entry list
         description: 'Every driver racing this season. Pick them from **League members** (add new drivers there first); their name and class come from their member record. You can pick drivers here, upload a file above, or both.'
