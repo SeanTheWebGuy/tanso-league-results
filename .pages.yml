@@ -71,6 +71,10 @@ content:
         label: Car or class
         type: string
         description: Optional, shown under the season name, e.g. GT3.
+      - name: broadcast
+        label: Broadcast link
+        type: string
+        description: Optional, e.g. your YouTube or Twitch channel or playlist for this season (starting https://). A **Broadcast** button appears in the menu on this season's pages only. Leave empty to hide it.
       - name: entries_file
         label: Entry list file (CSV)
         type: file
@@ -191,6 +195,25 @@ content:
         description: Shown in the site header. A PNG with a transparent background works best.
         options:
           media: images
+      - name: links
+        label: Menu links
+        description: Links to other sites, shown on the right of the menu on every page (e.g. your website and Discord). They open in a new tab.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.label}'
+        fields:
+          - name: label
+            label: Text
+            type: string
+            required: true
+            description: e.g. Discord
+          - name: url
+            label: Web address
+            type: string
+            required: true
+            description: The full address, starting https://
       - name: points
         label: Points table
         type: number

@@ -80,6 +80,17 @@ if (league.logo) {
   }
 }
 
+// Menu links to other sites (website, Discord). Only http(s) links are used.
+const isUrl = (u) => /^https?:\/\/[^\s]+$/i.test(String(u ?? '').trim());
+league.links = (league.links ?? []).filter((l) => l && (l.label || l.url)).flatMap((l) => {
+  const url = String(l.url ?? '').trim();
+  if (!isUrl(url)) {
+    problem('League settings', `the menu link "${l.label || url}" isn't a full web address (it should start with https://), so it was left out.`);
+    return [];
+  }
+  return [{ label: String(l.label || url).trim(), url }];
+});
+
 // Driver classes (e.g. Elite, PRO, AM). With classes, points are scored within
 // class and each class has its own championship table.
 const classes = (league.classes ?? []).map((c) => String(c).trim()).filter(Boolean);
@@ -197,7 +208,12 @@ for (const file of seasonFiles) {
   const totalRounds = schedule.length;
   const drop = num(rules.drop_rounds);
   const countBest = drop > 0 && totalRounds > drop ? totalRounds - drop : Infinity;
-  const season = { id, name: label, car: cfg.car, schedule, totalRounds, classes, overall };
+  let broadcast = String(cfg.broadcast ?? '').trim();
+  if (broadcast && !isUrl(broadcast)) {
+    problem(label, `the broadcast link "${broadcast}" isn't a full web address (it should start with https://), so it was left out.`);
+    broadcast = '';
+  }
+  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes, overall };
   // One table per class (scored on class positions), or a single overall table.
   const inClass = (list, cls) =>
     list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));

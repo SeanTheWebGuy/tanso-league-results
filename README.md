@@ -75,7 +75,9 @@ Car changes are spotted automatically from the iRacing results. Under the curren
 
 ### Plan the season
 
-Open the season and add a round under **Schedule and results** for each race, with its track and date. If a round uses a different car to the rest of the season (like the festive races), fill in its **Car** too. Rounds without a results file show as upcoming on the site.
+Open the season and add a round under **Schedule and results** for each race, with its track and date. To show a **Broadcast** button in the menu, paste the season's stream or playlist address into **Broadcast link**. It only appears on that season's pages, and only when the box is filled in. The website and Discord links in the menu are under **League settings → Menu links**.
+
+If a round uses a different car to the rest of the season (like the festive races), fill in its **Car** too. Rounds without a results file show as upcoming on the site.
 
 ### Start a new season
 

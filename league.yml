@@ -46,3 +46,8 @@ car_change:
 drop_rounds: 2
 min_laps_percent: 75
 overall_table: true
+links:
+  - label: Website
+    url: https://tansoracinggroup.co.uk
+  - label: Discord
+    url: https://discord.gg/CuYzPHDWYB
