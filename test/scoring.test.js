@@ -353,3 +353,14 @@ test('entry file: Google Form question headings are recognised', async () => {
   assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class]), [['Ann Lee', 123456, 'PRO']]);
   assert.equal(problems.length, 0);
 });
+
+test("entry file: TRG's Google Form headings (\"provide\" isn't an ID column)", async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = 'Timestamp,Please provide us with your iRacing name:,Please provide us with your iRacing customer ID so we can send you a league invite:,'
+    + '"Which division would you prefer?\nLeague admin may over rule your request."\n'
+    + '01/12/2026 10:00:00,Ann Lee2,123456,PRO (1500 - 2500 iRating)\n'
+    + '01/12/2026 11:00:00,Bob Ray,654321,Elite (Over 2501 iRating)';
+  const { entries, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class]), [['Ann Lee2', 123456, 'PRO'], ['Bob Ray', 654321, 'Elite']]);
+  assert.equal(problems.length, 0);
+});
