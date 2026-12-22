@@ -341,7 +341,8 @@ write('members.html', renderMembers({
     return { ...n, seasons: [...n.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
   }),
   awaiting: [...awaiting.values()].map((a) => {
-    const r = a.iracing_id ? ratings.get(a.iracing_id) : null;
+    // Their latest league race if they've raced with us, otherwise the iRating they gave on the form.
+    const r = (a.iracing_id ? ratings.get(a.iracing_id) : null) ?? (a.irating ? { irating: a.irating, where: 'the sign-up form (their own figure)' } : null);
     return { ...a, seasons: [...a.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
   }),
   bands,

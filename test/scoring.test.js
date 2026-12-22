@@ -389,3 +389,11 @@ test('google sheet: members are entered, new sign-ups wait for approval', async 
   assert.deepEqual(entries.map((e) => [e.name, e.class, e.fileClass]), [['Eve Csv', 'Elite', 'Elite'], ['Ann Lee', 'PRO', 'AM']]);
   assert.deepEqual(awaiting, [{ name: 'Dan New', iracing_id: 14, class: 'AM' }]);
 });
+
+test('entry file: a self-reported iRating column is read, never mistaken for the ID', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const csv = 'Please provide us with your iRacing name:,What is your iRating?,"Which division would you prefer?\nLeague admin may over rule your request."\n'
+    + 'Ann Lee2,3325,Elite (Over 2501 iRating)';
+  const { entries } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class, e.irating]), [['Ann Lee2', null, 'Elite', 3325]]);
+});
