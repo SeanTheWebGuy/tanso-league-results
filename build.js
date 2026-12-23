@@ -305,7 +305,7 @@ if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League sett
 // a card for each instead of picking one.
 const running = runningSeasons(ordered, today);
 const current = pinned ?? (running.length === 1 ? running[0] : null) ?? pickCurrentSeason(ordered, today);
-write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
+write('seasons.html', renderSeasons({ league, seasons: ordered, current, running: pinned ? [pinned] : running }));
 for (const { season, entries } of entryPages) {
   write(`${season.id}/entries.html`, renderEntries({
     league,
