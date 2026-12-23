@@ -177,6 +177,13 @@ td.opts { font-weight: 700; }
 .member-filters .filter { margin: 0; }
 .member-filters select { font: inherit; padding: .35rem .5rem; border-radius: 4px; border: 1px solid var(--line, #ccd); background: var(--panel); color: inherit; margin-left: .4rem; }
 .count { margin: .75rem 0 .35rem; font-weight: 600; font-size: .9rem; }
+.steps { margin: .25rem 0 .75rem 1.25rem; padding: 0; font-size: .9rem; line-height: 1.6; }
+button.copy { font: inherit; color: inherit; background: none; border: 1px dashed transparent; border-radius: 4px; padding: 0 .2rem; margin-left: -.2rem; cursor: copy; text-align: left; }
+.driver > button.copy { font-weight: 600; }
+button.copy:hover { border-color: var(--line); background: var(--podium); }
+button.copy.copied::after { content: ' ✓ copied'; color: #15803d; font-size: .75rem; font-weight: 600; }
+a.approve { display: inline-block; padding: .3rem .8rem; border-radius: 4px; background: var(--blue); color: #fff; text-decoration: none; font: italic 700 .9rem var(--display); white-space: nowrap; }
+a.approve:hover { background: var(--red); }
 td.clspos { white-space: nowrap; }
 td.clspos span:last-child { font-weight: 700; margin-left: .2rem; }
 h2 .cls { font-size: .8rem; margin-right: .35rem; }

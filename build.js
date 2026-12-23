@@ -328,8 +328,12 @@ const current = ordered.find((s) => s.id === league.current_season) ?? pickCurre
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
+// Pages CMS's "Add a member" form, linked from each sign-up awaiting approval.
+const repo = process.env.GITHUB_REPOSITORY || 'SeanTheWebGuy/tanso-league-results';
+const branch = process.env.GITHUB_REF_NAME || 'main';
 write('members.html', renderMembers({
   league,
+  newMemberUrl: `https://app.pagescms.org/github/${repo}/${branch}/collection/members/new`,
   current,
   classes,
   members: members.map((m) => {
