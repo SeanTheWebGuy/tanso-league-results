@@ -49,10 +49,10 @@ jobs:
         run: node import-signups.js
       - name: Save sign-ups
         run: |
-          if [ -z "$(git status --porcelain -- members)" ]; then echo "Nothing new."; exit 0; fi
+          if [ -z "$(git status --porcelain -- members approvals.yml)" ]; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- members
+          git add -- members approvals.yml
           git commit -q -m "Add sign-ups from the Google Sheet (awaiting approval)"
           for attempt in 1 2 3; do
             if git pull -q --rebase && git push -q; then echo "Saved."; exit 0; fi

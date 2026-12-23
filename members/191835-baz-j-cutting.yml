@@ -7,4 +7,5 @@ signups:
   - season: seasons/season-14.yml
     status: awaiting
     asked_class: PRO
+    signed_up: '2026-12-23'
 awaiting_approval: GT3 Season 14

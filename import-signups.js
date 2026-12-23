@@ -13,7 +13,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { readEntryCsv } from './lib/entries.js';
 import { fetchSheet } from './lib/sheets.js';
-import { planSignups } from './lib/signups.js';
+import { planSignups, buildApprovals } from './lib/signups.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const notes = [];
@@ -58,13 +58,20 @@ for (const season of seasons.filter((s) => s.sheet)) {
 const docs = dir('members')
   .map((file) => ({ file, data: load(path.join(ROOT, 'members', file)) }))
   .filter((d) => d.data);
-const { writes, created, added, skipped } = planSignups({ docs, sheets, seasons });
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); // YYYY-MM-DD, UK date
+const { writes, records, created, added, skipped } = planSignups({ docs, sheets, seasons, today });
 for (const s of skipped) say(`⚠ ${s}`);
 
 fs.mkdirSync(path.join(ROOT, 'members'), { recursive: true });
 for (const w of writes) {
   fs.writeFileSync(path.join(ROOT, 'members', w.file), yaml.dump(w.data, { lineWidth: -1, noRefs: true }));
 }
+// The Approvals page in Pages CMS. Only rewritten when the list changes.
+const approvalsFile = path.join(ROOT, 'approvals.yml');
+const approvals = yaml.dump(buildApprovals(records, seasons), { lineWidth: -1, noRefs: true });
+const header = '# Kept up to date automatically by import-signups.js. Edits here are overwritten:\n# approve sign-ups on the driver\'s record under League members.\n';
+if (!fs.existsSync(approvalsFile) || fs.readFileSync(approvalsFile, 'utf8') !== header + approvals) fs.writeFileSync(approvalsFile, header + approvals);
+
 if (created.length) say(`New members awaiting approval: ${created.join(', ')}.`);
 if (added.length) say(`Members signed up for a new season, awaiting approval: ${added.join(', ')}.`);
 if (!writes.length) say('No new sign-ups.');

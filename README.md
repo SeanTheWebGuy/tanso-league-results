@@ -74,9 +74,10 @@ Every hour (and whenever anything is saved), each new sign-up is added to **Leag
 
 **To approve a sign-up:**
 
-1. In Pages CMS, open **League members**. Drivers awaiting approval are at the top, with the season in the **Awaiting approval for** column.
-2. Open the driver and check their **Class**. The members page shows their iRating and the class it suggests once they've raced with us.
-3. Under **Season sign-ups**, change the status to **Approved** (or **Declined**) and click **Save**.
+1. In Pages CMS, open **Approvals** (top of the sidebar) to see who's waiting: driver, season, the class they asked for and the date they signed up. It says **Nothing to approve** when you're clear.
+2. Open **League members**. Drivers awaiting approval are at the top, with the season in the **Awaiting approval for** column.
+3. Open the driver and check their **Class**. The members page shows their iRating and the class it suggests once they've raced with us.
+4. Under **Season sign-ups**, change the status to **Approved** (or **Declined**) and click **Save**.
 
 They're entered for that season at the next update, a minute or two later. To enter a driver who didn't use the form, add a sign-up for the season on their member record and set it to Approved.
 

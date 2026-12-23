@@ -1,0 +1,10 @@
+# Kept up to date automatically by import-signups.js. Edits here are overwritten:
+# approve sign-ups on the driver's record under League members.
+status: 1 sign-up awaiting approval
+awaiting:
+  - driver: Baz j cutting
+    iracing_id: 191835
+    season: GT3 Season 14
+    asked_class: PRO
+    class: PRO
+    signed_up: '2026-12-23'

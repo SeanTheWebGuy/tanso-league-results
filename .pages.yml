@@ -44,6 +44,47 @@ actions:
       button: Publish
 
 content:
+  - name: approvals
+    label: Approvals
+    icon: UserCheck01
+    type: file
+    path: approvals.yml
+    operations:
+      delete: false
+    fields:
+      - name: status
+        label: Sign-ups
+        type: string
+        readonly: true
+        description: 'Updated automatically every hour, and a minute or two after anyone saves. **To approve a driver:** open **League members** (drivers awaiting approval are at the top), open the driver, check their **Class**, change their **Season sign-up** to **Approved** and click **Save**. Their iRating and suggested class are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+      - name: awaiting
+        label: Awaiting approval
+        type: object
+        readonly: true
+        list:
+          collapsible:
+            collapsed: false
+            summary: '{fields.driver} · {fields.season}'
+        fields:
+          - name: driver
+            label: Driver
+            type: string
+          - name: iracing_id
+            label: iRacing customer ID
+            type: number
+          - name: season
+            label: Season
+            type: string
+          - name: asked_class
+            label: Class they asked for
+            type: string
+          - name: class
+            label: Class on their member record
+            type: string
+          - name: signed_up
+            label: Signed up
+            type: string
+            description: The day the sign-up was first picked up (blank for sign-ups from before this was added).
   - name: seasons
     label: Seasons
     icon: Flag02

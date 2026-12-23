@@ -430,3 +430,19 @@ test('entry file: a self-reported iRating column is read, never mistaken for the
   const { entries } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
   assert.deepEqual(entries.map((e) => [e.name, e.iracing_id, e.class, e.irating]), [['Ann Lee2', null, 'Elite', 3325]]);
 });
+
+test('sign-ups: the Approvals page lists awaiting sign-ups oldest first, and says when there are none', async () => {
+  const { buildApprovals, planSignups } = await import('../lib/signups.js');
+  const s14 = { id: 'season-14', file: 'season-14.yml', name: 'GT3 Season 14' };
+  const records = [
+    { file: 'a.yml', data: { name: 'Late', iracing_id: 1, class: 'AM', signups: [{ season: 'seasons/season-14.yml', status: 'awaiting', asked_class: 'AM', signed_up: '2026-12-24' }] } },
+    { file: 'b.yml', data: { name: 'Early', iracing_id: 2, class: 'PRO', signups: [{ season: 'seasons/season-14.yml', status: 'awaiting', asked_class: 'Elite', signed_up: '2026-12-20' }] } },
+    { file: 'c.yml', data: { name: 'Done', iracing_id: 3, class: 'PRO', signups: [{ season: 'seasons/season-14.yml', status: 'approved' }] } },
+  ];
+  const a = buildApprovals(records, [s14]);
+  assert.equal(a.status, '2 sign-ups awaiting approval');
+  assert.deepEqual(a.awaiting.map((x) => [x.driver, x.season, x.asked_class, x.class]), [['Early', 'GT3 Season 14', 'Elite', 'PRO'], ['Late', 'GT3 Season 14', 'AM', 'AM']]);
+  assert.equal(buildApprovals([records[2]], [s14]).status, 'Nothing to approve');
+  const { writes } = planSignups({ docs: [], sheets: [{ season: s14, rows: [{ name: 'New', iracing_id: 9, class: 'AM' }] }], seasons: [s14], today: '2026-12-23' });
+  assert.equal(writes[0].data.signups[0].signed_up, '2026-12-23');
+});
