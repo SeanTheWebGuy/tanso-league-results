@@ -18,7 +18,7 @@ import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv } from './lib/entries.js';
-import { readMembers, resolveEntries, suggestClass, signupFor } from './lib/members.js';
+import { readMembers, resolveEntries, suggestClass, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers,
@@ -306,11 +306,15 @@ for (const file of seasonFiles) {
 }
 
 // Seasons are ordered by their first race. The home page shows the season with the
-// next race (or one raced in the last 3 days); the site rebuilds daily so this moves on
-// by itself. league.yml's current_season can pin a season instead.
+// next race (or one raced in the last 3 days); the site rebuilds hourly so this moves on
+// by itself. League settings' Homepage season (current_season) can pin a season instead:
+// Pages CMS stores it as the season's file path, e.g. seasons/season-14.yml.
 const today = process.env.BUILD_DATE || ukToday();
 const ordered = orderSeasons(seasons);
-const current = ordered.find((s) => s.id === league.current_season) ?? pickCurrentSeason(ordered, today);
+const pinned = league.current_season ? ordered.find((s) => isSeason(league.current_season, { id: s.id, file: `${s.id}.yml`, name: s.name })) : null;
+if (league.current_season && !pinned) problem('League settings', `the Homepage season "${league.current_season}" doesn't match any season, so the homepage picked one automatically. Pick the season again, or clear the setting.`);
+if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League settings (clear it to go back to automatic).`);
+const current = pinned ?? pickCurrentSeason(ordered, today);
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));

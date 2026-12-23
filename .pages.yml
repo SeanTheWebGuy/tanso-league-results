@@ -235,6 +235,14 @@ content:
         type: string
         required: true
         description: '**Admin pages:** [League members page](https://results.tansoracinggroup.co.uk/members.html) (iRatings, suggested classes, sign-ups awaiting approval) · [Checks page](https://results.tansoracinggroup.co.uk/checks.html)'
+      - name: current_season
+        label: Homepage season
+        type: reference
+        description: '**Leave empty for Automatic** (recommended): the homepage shows the season with the next race, keeping the latest results up for 3 days after each race. Pick a season only to override that, e.g. to keep final standings up longer or show a new season early, and **clear it again afterwards**, or the homepage will stay on that season. Updates within a minute or two of saving.'
+        options:
+          collection: seasons
+          label: '{fields.name}'
+          search: name
       - name: logo
         label: Logo
         type: image
