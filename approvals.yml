@@ -1,16 +1,4 @@
 # Kept up to date automatically by import-signups.js. Edits here are overwritten:
 # approve sign-ups on the driver's record under League members.
-status: 1 sign-up awaiting approval
-seasons:
-  - season: GT3 Season 14
-    waiting: 1 awaiting approval
-    drivers:
-      - driver: Baz j cutting
-        iracing_id: 191835
-        asked_class: PRO
-        class: PRO
-        irating: ''
-        irating_from: 'not known: they haven''t raced with us yet'
-        suggested_class: ''
-        check: ''
-        signed_up: '2026-12-23'
+status: Nothing to approve
+seasons: []
