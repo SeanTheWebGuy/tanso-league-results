@@ -21,7 +21,7 @@ import { readEntryCsv } from './lib/entries.js';
 import { readMembers, resolveEntries, suggestClass, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers, renderEntries,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -113,6 +113,7 @@ const ratings = new Map(); // custId -> { irating, date, where }, from the most 
 const usage = new Map(); // custId -> [{ season, class, classFrom, fileClass }]
 const nonMembers = new Map(); // custId or name -> { name, iracing_id, seasons: Set, fileClass }
 const awaiting = new Map(); // custId -> members with a sign-up awaiting approval
+const entryPages = []; // { season, entries }: each season's Entries page
 
 // ── Output folder ────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -274,7 +275,7 @@ for (const file of seasonFiles) {
     problem(label, `the broadcast link "${broadcast}" isn't a full web address (it should start with https://), so it was left out.`);
     broadcast = '';
   }
-  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes, overall };
+  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes, overall, hasEntries: !!entries?.length };
   // One table per class (scored on class positions), or a single overall table.
   const inClass = (list, cls) =>
     list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));
@@ -297,6 +298,7 @@ for (const file of seasonFiles) {
 
   write(`${id}/index.html`, renderStandings({ league, season, tables, rounds, countBest }));
   write(`${id}/schedule.html`, renderSchedule({ league, season, rounds }));
+  if (entries?.length) entryPages.push({ season, entries }); // written after every season is read, for the latest iRatings
   for (const round of rounds) write(`${id}/r${round.number}.html`, renderRound({ league, season, round }));
 
   const leaders = tables.filter((t) => t.standings[0]).map((t) => (t.cls ? `${t.cls}: ${t.standings[0].name}` : t.overall ? `Overall: ${t.standings[0].name}` : t.standings[0].name));
@@ -316,6 +318,13 @@ if (league.current_season && !pinned) problem('League settings', `the Homepage s
 if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League settings (clear it to go back to automatic).`);
 const current = pinned ?? pickCurrentSeason(ordered, today);
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
+for (const { season, entries } of entryPages) {
+  write(`${season.id}/entries.html`, renderEntries({
+    league,
+    season,
+    drivers: entries.map((e) => ({ name: e.name, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
+  }));
+}
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
 write('members.html', renderMembers({
