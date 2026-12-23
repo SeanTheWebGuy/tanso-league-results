@@ -3,3 +3,8 @@ iracing_id: 554370
 class: AM
 requested_class: AM
 class_history: []
+signups:
+  - season: seasons/season-14.yml
+    status: approved
+    asked_class: AM
+awaiting_approval: ''

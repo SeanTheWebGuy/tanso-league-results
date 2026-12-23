@@ -20,7 +20,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write # to save new sign-ups to League members
   pages: write
   id-token: write
 
@@ -33,12 +33,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
+      # Adds sign-ups from each season's Google Sheet to League members as awaiting
+      # approval, then saves them. Pushes made here don't start another run. If the
+      # save clashes with an edit made in Pages CMS at the same moment, it's skipped
+      # and the next run (within the hour) tries again.
+      - name: Import sign-ups
+        run: node import-signups.js
+      - name: Save sign-ups
+        run: |
+          if [ -z "$(git status --porcelain -- members)" ]; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- members
+          git commit -q -m "Add sign-ups from the Google Sheet (awaiting approval)"
+          for attempt in 1 2 3; do
+            if git pull -q --rebase && git push -q; then echo "Saved."; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "::warning::Couldn't save the new sign-ups this time; the next run will try again."
       - run: node build.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

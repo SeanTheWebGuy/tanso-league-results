@@ -85,10 +85,10 @@ content:
       - name: entries_sheet
         label: Google Sheet sign-ups (published link)
         type: string
-        description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID and class (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour. Drivers who are League members are entered automatically; anyone new waits on [the members page](https://results.tansoracinggroup.co.uk/members.html) until you add them to League members.'
+        description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID and class (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour, and each sign-up is added to **League members** as **Awaiting approval** for this season. Approve them there.'
       - name: entries
         label: Entry list
-        description: 'Every driver racing this season. Pick them from **League members** (add new drivers there first); their name and class come from their member record. You can pick drivers here, upload a file above, or both. Sign-ups waiting for approval are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+        description: 'Drivers you''ve **approved** for this season under League members (Season sign-ups) are entered automatically and don''t need adding here. Use this list only for extra drivers, or to give someone a different class for this season. You can also upload a file above.'
         type: object
         list:
           collapsible:
@@ -330,12 +330,12 @@ content:
       label: Add a member
     view:
       primary: name
-      fields: [name, class, iracing_id]
-      sort: [name, class]
-      search: [name, iracing_id]
+      fields: [name, class, awaiting_approval, iracing_id]
+      sort: [name, class, awaiting_approval]
+      search: [name, iracing_id, awaiting_approval]
       default:
-        sort: name
-        order: asc
+        sort: awaiting_approval
+        order: desc
     fields:
       - name: name
         label: Driver name
@@ -360,6 +360,44 @@ content:
         description: If the driver asked for a class, e.g. to race as AM despite their iRating. For the admins' reference only.
         options:
           values: [Elite, PRO, AM]
+      - name: signups
+        label: Season sign-ups
+        description: 'One per season they''ve signed up for. Sign-ups from the Google Form are added here automatically as **Awaiting approval**. To approve, check their **Class** above, change the status to **Approved** and save; they''re then entered for that season. **Declined** keeps them off the entry list. To enter someone who didn''t use the form, add a sign-up here and set it to Approved.'
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: '{fields.status}'
+        fields:
+          - name: season
+            label: Season
+            type: reference
+            required: true
+            options:
+              collection: seasons
+              label: '{fields.name}'
+              search: name
+          - name: status
+            label: Status
+            type: select
+            required: true
+            default: awaiting
+            options:
+              values:
+                - { value: awaiting, label: Awaiting approval }
+                - { value: approved, label: Approved }
+                - { value: declined, label: Declined }
+          - name: asked_class
+            label: Class they asked for
+            type: select
+            description: From the sign-up form. For reference; the class above is the one used.
+            options:
+              values: [Elite, PRO, AM]
+      - name: awaiting_approval
+        label: Awaiting approval for
+        type: string
+        readonly: true
+        description: Filled in automatically from the sign-ups above; updated a minute or two after you save.
       - name: class_history
         label: Class in earlier seasons
         description: 'Only needed when a driver moves class. **Before** changing their class above, add each season they''ve already raced and the class they raced in, so those results stay as they were.'

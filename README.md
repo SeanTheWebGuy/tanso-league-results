@@ -64,13 +64,21 @@ Each season has an **Entry list** of the drivers racing that season. Points are 
 
 #### Sign-ups from the Google Form
 
-A season can read sign-ups straight from the Google Form's response sheet, every hour:
+Each season can read sign-ups from the Google Form's response sheet:
 
 1. In the response sheet, use a tab that shows **only** name, iRacing ID and class (never email addresses: a published tab can be seen by anyone with the link).
 2. **File → Share → Publish to web**, pick that tab, and copy the link.
 3. Open the season and paste the link into **Google Sheet sign-ups (published link)**. Click **Save**.
 
-Drivers who are already **League members** are entered automatically, with the class from their member record; the division they chose shows as "asked for" on the [members page](https://results.tansoracinggroup.co.uk/members.html). New drivers wait under **Awaiting approval** on that page, and the checks page lists them too. To approve one, add them under **League members** with the class you've decided, and they're entered from the next update. If the published tab ever shows an email column, the site refuses to use it and says so on the checks page.
+Every hour (and whenever anything is saved), each new sign-up is added to **League members** with a **Season sign-up** marked **Awaiting approval**. New drivers get a new member record, with their class set to the one they asked for; returning drivers keep their record and class. Nothing an admin has set is ever changed.
+
+**To approve a sign-up:**
+
+1. In Pages CMS, open **League members**. Drivers awaiting approval are at the top, with the season in the **Awaiting approval for** column.
+2. Open the driver and check their **Class**. The members page shows their iRating and the class it suggests once they've raced with us.
+3. Under **Season sign-ups**, change the status to **Approved** (or **Declined**) and click **Save**.
+
+They're entered for that season at the next update, a minute or two later. To enter a driver who didn't use the form, add a sign-up for the season on their member record and set it to Approved.
 
 #### Or upload the entry list as a spreadsheet
 

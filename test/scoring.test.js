@@ -375,19 +375,52 @@ test('google sheet: publish links become CSV download links', async () => {
   assert.equal(sheetCsvUrl('not a link'), null);
 });
 
-test('google sheet: members are entered, new sign-ups wait for approval', async () => {
+test('sign-ups: only approved sign-ups are entered; awaiting ones are listed', async () => {
   const { readMembers, resolveEntries } = await import('../lib/members.js');
-  const { members } = readMembers([{ name: 'Ann Lee', iracing_id: 11, class: 'PRO' }], ['Elite', 'PRO', 'AM']);
-  const fromSheet = [
-    { name: 'Ann Lee2', iracing_id: 11, class: 'AM' },
-    { name: 'Dan New', iracing_id: 14, class: 'AM' },
-    { name: 'Dan New', iracing_id: 14, class: 'AM' }, // signed up twice
-    { name: 'Eve Csv', iracing_id: 15, class: 'Elite' }, // also in the uploaded file
+  const s14 = { id: 'season-14', file: 'season-14.yml', name: 'GT3 Season 14' };
+  const { members } = readMembers(
+    [
+      { name: 'Ann Lee', iracing_id: 11, class: 'PRO', signups: [{ season: 'seasons/season-14.yml', status: 'approved', asked_class: 'AM' }] },
+      { name: 'Bob Ray', iracing_id: 12, class: 'AM', signups: [{ season: '/seasons/season-14.yml', status: 'awaiting', asked_class: 'AM' }] },
+      { name: 'Cat Fox', iracing_id: 13, class: 'Elite', signups: [{ season: 'GT3 Season 14', status: 'declined' }] },
+      { name: 'Dan Old', iracing_id: 14, class: 'AM', signups: [{ season: 'seasons/season-13.yml', status: 'approved' }] },
+    ],
+    ['Elite', 'PRO', 'AM'],
+  );
+  const { entries, awaiting } = resolveEntries({ members, season: s14 });
+  assert.deepEqual(entries.map((e) => [e.name, e.class, e.fileClass]), [['Ann Lee', 'PRO', 'AM']]);
+  assert.deepEqual(awaiting.map((m) => m.name), ['Bob Ray']);
+});
+
+test('sign-ups: importer adds new drivers and new seasons as awaiting, never changes existing ones', async () => {
+  const { planSignups } = await import('../lib/signups.js');
+  const s14 = { id: 'season-14', file: 'season-14.yml', name: 'GT3 Season 14' };
+  const s15 = { id: 'season-15', file: 'season-15.yml', name: 'GT3 Season 15' };
+  const docs = [
+    { file: '11-ann-lee.yml', data: { name: 'Ann Lee', iracing_id: 11, class: 'PRO', signups: [{ season: 'seasons/season-14.yml', status: 'approved', asked_class: 'AM' }] } },
+    { file: '12-bob-ray.yml', data: { name: 'Bob Ray', iracing_id: 12, class: 'AM' } },
   ];
-  const fromFile = [{ name: 'Eve Csv', iracing_id: 15, class: 'Elite' }];
-  const { entries, awaiting } = resolveEntries({ fromSheet, fromFile, members, season: { id: 's', name: 'S' } });
-  assert.deepEqual(entries.map((e) => [e.name, e.class, e.fileClass]), [['Eve Csv', 'Elite', 'Elite'], ['Ann Lee', 'PRO', 'AM']]);
-  assert.deepEqual(awaiting, [{ name: 'Dan New', iracing_id: 14, class: 'AM' }]);
+  const rows = [
+    { name: 'Ann Lee2', iracing_id: 11, class: 'Elite' }, // already approved for 14: left alone
+    { name: 'Bob Ray', iracing_id: 12, class: 'PRO' }, // existing member, new season sign-up
+    { name: 'Dan New7', iracing_id: 14, class: 'AM' }, // new driver
+    { name: 'No Id', iracing_id: null, class: 'AM' },
+  ];
+  const { writes, created, added, skipped } = planSignups({ docs, sheets: [{ season: s14, rows }], seasons: [s14, s15] });
+  const byFile = Object.fromEntries(writes.map((w) => [w.file, w.data]));
+  assert.equal(byFile['11-ann-lee.yml'], undefined); // unchanged, not rewritten
+  assert.deepEqual(byFile['12-bob-ray.yml'].signups, [{ season: 'seasons/season-14.yml', status: 'awaiting', asked_class: 'PRO' }]);
+  assert.equal(byFile['12-bob-ray.yml'].class, 'AM'); // admins' class kept
+  assert.equal(byFile['12-bob-ray.yml'].awaiting_approval, 'GT3 Season 14');
+  assert.deepEqual(
+    [byFile['14-dan-new.yml'].name, byFile['14-dan-new.yml'].class, byFile['14-dan-new.yml'].signups[0].status, byFile['14-dan-new.yml'].awaiting_approval],
+    ['Dan New', 'AM', 'awaiting', 'GT3 Season 14'],
+  );
+  assert.deepEqual([created.length, added.length, skipped.length], [1, 1, 1]);
+  // Once approved in the CMS, the next run clears the awaiting column and adds nothing.
+  const approved = { ...byFile['12-bob-ray.yml'], signups: [{ season: 'seasons/season-14.yml', status: 'approved', asked_class: 'PRO' }] };
+  const again = planSignups({ docs: [{ file: '12-bob-ray.yml', data: approved }], sheets: [{ season: s14, rows: [rows[1]] }], seasons: [s14] });
+  assert.deepEqual(again.writes.map((w) => [w.file, w.data.awaiting_approval, w.data.signups.length]), [['12-bob-ray.yml', '', 1]]);
 });
 
 test('entry file: a self-reported iRating column is read, never mistaken for the ID', async () => {

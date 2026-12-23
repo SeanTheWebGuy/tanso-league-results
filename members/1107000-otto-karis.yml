@@ -3,3 +3,8 @@ iracing_id: 1107000
 class: Elite
 requested_class: Elite
 class_history: []
+signups:
+  - season: seasons/season-14.yml
+    status: approved
+    asked_class: Elite
+awaiting_approval: ''

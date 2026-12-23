@@ -18,8 +18,7 @@ import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv } from './lib/entries.js';
-import { readMembers, resolveEntries, suggestClass } from './lib/members.js';
-import { fetchSheet } from './lib/sheets.js';
+import { readMembers, resolveEntries, suggestClass, signupFor } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
   renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers,
@@ -113,7 +112,7 @@ const bands = (league.class_by_irating ?? []).filter((b) => b && b.class);
 const ratings = new Map(); // custId -> { irating, date, where }, from the most recent race
 const usage = new Map(); // custId -> [{ season, class, classFrom, fileClass }]
 const nonMembers = new Map(); // custId or name -> { name, iracing_id, seasons: Set, fileClass }
-const awaiting = new Map(); // sign-ups from a Google Sheet who aren't members yet
+const awaiting = new Map(); // custId -> members with a sign-up awaiting approval
 
 // ── Output folder ────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -156,35 +155,22 @@ for (const file of seasonFiles) {
       problem(label, e.code === 'ENOENT' ? "the entry list file couldn't be found. Try uploading it again." : `the entry list file couldn't be read (${e.message}).`);
     }
   }
-  // Sign-ups from a published Google Sheet tab (only name, iRacing ID and class: never
-  // personal details). Read fresh on every build and never saved to the repository.
-  let fromSheet = [];
-  if (classMode && cfg.entries_sheet) {
-    try {
-      const text = await fetchSheet(cfg.entries_sheet);
-      const { entries: rows, problems: sheetProblems, personal } = readEntryCsv(text, classes);
-      const say = (p) => p.replace(/the entry list file/g, 'the Google Sheet').replace(/line (\d+) of the Google Sheet/, 'row $1 of the Google Sheet');
-      if (personal.length) {
-        problem(label, `the Google Sheet shows ${personal.map((p) => `"${p.trim()}"`).join(', ')}, which anyone with the link can see, so it wasn't used. Unpublish it, and publish a tab with only name, iRacing ID and class instead.`);
-      } else {
-        for (const p of sheetProblems) problem(label, say(p));
-        fromSheet = rows;
-      }
-    } catch (e) {
-      problem(label, `${e.message}, so no sign-ups were added from it this time.`);
-    }
-  }
+  // Sign-ups from the season's Google Sheet are added to League members by
+  // import-signups.js (run by the publish workflow before this build); approved ones
+  // are entered below.
   if (classMode) {
-    const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, fromSheet, members, season: { id, name: label } });
+    const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, members, season: { id, file, name: label } });
     for (const p of resolved.problems) problem(label, p);
     entries = resolved.entries;
-    for (const a of resolved.awaiting) {
-      const key = a.iracing_id ?? a.name;
-      if (!awaiting.has(key)) awaiting.set(key, { ...a, seasons: new Set() });
-      awaiting.get(key).seasons.add(label);
+    for (const m of resolved.awaiting) {
+      if (!awaiting.has(m.iracing_id)) awaiting.set(m.iracing_id, { name: m.name, iracing_id: m.iracing_id, seasons: new Set() });
+      const a = awaiting.get(m.iracing_id);
+      a.seasons.add(label);
+      a.class = signupFor(m, { id, file, name: label })?.asked_class ?? m.class;
     }
     if (resolved.awaiting.length) {
-      problem(label, `${resolved.awaiting.length} driver${resolved.awaiting.length > 1 ? 's have' : ' has'} signed up on the Google Sheet and ${resolved.awaiting.length > 1 ? 'are' : 'is'} waiting for approval: ${resolved.awaiting.map((a) => a.name || a.iracing_id).join(', ')}. To approve, add them under League members with their class. They're listed on the members page.`);
+      const n = resolved.awaiting.length;
+      problem(label, `${n} sign-up${n > 1 ? 's are' : ' is'} awaiting approval: ${resolved.awaiting.map((m) => m.name).join(', ')}. In Pages CMS, open League members (sort by "Awaiting approval for"), open the driver, check their class, set this season's sign-up to Approved and save.`);
     }
     for (const e of entries) {
       if (e.memberId) {
@@ -328,12 +314,8 @@ const current = ordered.find((s) => s.id === league.current_season) ?? pickCurre
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
-// Pages CMS's "Add a member" form, linked from each sign-up awaiting approval.
-const repo = process.env.GITHUB_REPOSITORY || 'SeanTheWebGuy/tanso-league-results';
-const branch = process.env.GITHUB_REF_NAME || 'main';
 write('members.html', renderMembers({
   league,
-  newMemberUrl: `https://app.pagescms.org/github/${repo}/${branch}/collection/members/new`,
   current,
   classes,
   members: members.map((m) => {
