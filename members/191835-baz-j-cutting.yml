@@ -1,4 +1,4 @@
-name: Baz j cutting
+name: Baz Cutting
 iracing_id: 191835
 class: PRO
 requested_class: PRO
@@ -7,5 +7,5 @@ signups:
     status: approved
     class: PRO
     asked_class: PRO
-awaiting_approval: ''
+awaiting_approval: ""
 class_history: []
