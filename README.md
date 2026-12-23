@@ -49,7 +49,7 @@ To remove a penalty, delete its entry and save.
 
 **League members** holds every driver once: their name as shown on the site, their **iRacing customer ID** (on their iRacing profile) and their class (**Elite**, **PRO** or **AM**). Change a driver's class here and it applies to every season they're entered in.
 
-The admins have the final say on class. To help, the [members page](https://results.tansoracinggroup.co.uk/members.html) (for admins, not linked from the site) shows each driver's iRating from their most recent league race and the class it suggests (set the bands under **League settings → Suggested class by iRating**). A red ≠ marks drivers whose class differs from the suggestion, e.g. someone who asked to race AM. Record that under **Class they asked for**. The page also lists drivers who raced or were entered but aren't members yet.
+The admins have the final say on class. Each season's **Entries** page shows every entered driver's iRating from their most recent race with us. If a driver asked for a different class from the one you've given them (e.g. someone who asked to race AM), record that under **Class they asked for**.
 
 **Moving a driver to a new class between seasons:** before changing their class, open **Class in earlier seasons** on their record and add each season they've already raced with the class they raced in. That keeps those seasons' results as they were.
 
@@ -76,7 +76,7 @@ Every hour (and whenever anything is saved), each new sign-up is added to **Leag
 
 1. In Pages CMS, open **Approvals** (top of the sidebar) to see who's waiting: driver, season, the class they asked for and the date they signed up. It says **Nothing to approve** when you're clear.
 2. Open **League members**. Drivers awaiting approval are at the top, with the season in the **Awaiting approval for** column.
-3. Open the driver and check their **Class**. The members page shows their iRating and the class it suggests once they've raced with us.
+3. Open the driver and check their **Class**. The season's Entries page shows their iRating once they've raced with us.
 4. Under **Season sign-ups**, change the status to **Approved** (or **Declined**) and click **Save**.
 
 They're entered for that season at the next update, a minute or two later. To enter a driver who didn't use the form, add a sign-up for the season on their member record and set it to Approved.
@@ -90,7 +90,7 @@ Instead of typing every driver in, you can upload a CSV file:
 3. Save it as CSV: in Google Sheets, **File → Download → Comma-separated values (.csv)**; in Excel, **Save As → CSV**.
 4. Open the season and, under **Entry list file (CSV)**, upload the file. Click **Save**.
 
-You can use the file and pick drivers by hand as well. For drivers who are league members, their name and class come from **League members**, so the class in the file (what they asked for) only counts for drivers who aren't members yet; the members page shows when the two differ. To update the list later, upload a new file and pick it instead of the old one.
+You can use the file and pick drivers by hand as well. For drivers who are league members, their name and class come from **League members**, so the class in the file (what they asked for) only counts for drivers who aren't members yet. To update the list later, upload a new file and pick it instead of the old one.
 
 Anything in the file that can't be used, such as an unknown class, is listed on the checks page.
 

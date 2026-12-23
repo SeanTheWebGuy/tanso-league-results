@@ -56,7 +56,7 @@ content:
         label: Sign-ups
         type: string
         readonly: true
-        description: 'Updated automatically every hour, and a minute or two after anyone saves. **To approve a driver:** open **League members** (drivers awaiting approval are at the top), open the driver, check their **Class**, change their **Season sign-up** to **Approved** and click **Save**. Their iRating and suggested class are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+        description: 'Updated automatically every hour, and a minute or two after anyone saves. **To approve a driver:** open **League members** (drivers awaiting approval are at the top), open the driver, check their **Class**, change their **Season sign-up** to **Approved** and click **Save**.'
       - name: awaiting
         label: Awaiting approval
         type: object
@@ -234,7 +234,7 @@ content:
         label: League name
         type: string
         required: true
-        description: '**Admin pages:** [League members page](https://results.tansoracinggroup.co.uk/members.html) (iRatings, suggested classes, sign-ups awaiting approval) · [Checks page](https://results.tansoracinggroup.co.uk/checks.html)'
+        description: '**Admin page:** [Checks page](https://results.tansoracinggroup.co.uk/checks.html) (anything that needs fixing, e.g. results that couldn''t be read)'
       - name: current_season
         label: Homepage season
         type: reference
@@ -328,27 +328,6 @@ content:
             description: Set to 0 to switch the rule off.
             options:
               min: 0
-      - name: class_by_irating
-        label: Suggested class by iRating
-        description: Used to suggest a class for each driver on the members page. A driver gets the highest class whose minimum iRating they reach. Only a guide; the class in League members decides.
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: '{fields.class}: {fields.min_irating}+'
-        fields:
-          - name: class
-            label: Class
-            type: select
-            required: true
-            options:
-              values: [Elite, PRO, AM]
-          - name: min_irating
-            label: Minimum iRating
-            type: number
-            required: true
-            options:
-              min: 0
       - name: overall_table
         label: Overall championship
         type: boolean
@@ -390,7 +369,7 @@ content:
         label: Driver name
         type: string
         required: true
-        description: 'As shown on the site. You can tidy their iRacing name, e.g. "Matthew Massey" instead of "Matthew Massey3". New sign-ups waiting for approval, with their iRacing IDs, are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+        description: 'As shown on the site. You can tidy their iRacing name, e.g. "Matthew Massey" instead of "Matthew Massey3".'
       - name: iracing_id
         label: iRacing customer ID
         type: number
@@ -400,7 +379,7 @@ content:
         label: Class
         type: select
         required: true
-        description: 'The class they race in; the admins have the final say. Used for every season they''re entered in, unless the season sets a class for them. Each driver''s latest iRating and suggested class are on [the members page](https://results.tansoracinggroup.co.uk/members.html).'
+        description: 'The class they race in; the admins have the final say. Used for every season they''re entered in, unless the season sets a class for them. Their iRating from their latest race with us is on the season''s Entries page.'
         options:
           values: [Elite, PRO, AM]
       - name: requested_class

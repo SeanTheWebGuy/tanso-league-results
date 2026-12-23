@@ -18,10 +18,10 @@ import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv } from './lib/entries.js';
-import { readMembers, resolveEntries, suggestClass, signupFor, isSeason } from './lib/members.js';
+import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderMembers, renderEntries,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -107,12 +107,7 @@ const { members, problems: memberProblems } = readMembers(
   classes,
 );
 for (const p of memberProblems) problem('League members', p);
-// iRating bands for suggesting a class, e.g. Elite 2501+, PRO 1500+, AM below.
-const bands = (league.class_by_irating ?? []).filter((b) => b && b.class);
 const ratings = new Map(); // custId -> { irating, date, where }, from the most recent race
-const usage = new Map(); // custId -> [{ season, class, classFrom, fileClass }]
-const nonMembers = new Map(); // custId or name -> { name, iracing_id, seasons: Set, fileClass }
-const awaiting = new Map(); // custId -> members with a sign-up awaiting approval
 const entryPages = []; // { season, entries }: each season's Entries page
 
 // ── Output folder ────────────────────────────────────────────────
@@ -163,26 +158,9 @@ for (const file of seasonFiles) {
     const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, members, season: { id, file, name: label } });
     for (const p of resolved.problems) problem(label, p);
     entries = resolved.entries;
-    for (const m of resolved.awaiting) {
-      if (!awaiting.has(m.iracing_id)) awaiting.set(m.iracing_id, { name: m.name, iracing_id: m.iracing_id, seasons: new Set() });
-      const a = awaiting.get(m.iracing_id);
-      a.seasons.add(label);
-      a.class = signupFor(m, { id, file, name: label })?.asked_class ?? m.class;
-    }
     if (resolved.awaiting.length) {
       const n = resolved.awaiting.length;
-      problem(label, `${n} sign-up${n > 1 ? 's are' : ' is'} awaiting approval: ${resolved.awaiting.map((m) => m.name).join(', ')}. In Pages CMS, open League members (sort by "Awaiting approval for"), open the driver, check their class, set this season's sign-up to Approved and save.`);
-    }
-    for (const e of entries) {
-      if (e.memberId) {
-        if (!usage.has(e.memberId)) usage.set(e.memberId, []);
-        usage.get(e.memberId).push({ season: label, seasonId: id, class: e.class, classFrom: e.classFrom, fileClass: e.fileClass });
-      } else {
-        const key = e.iracing_id ?? e.name;
-        if (!nonMembers.has(key)) nonMembers.set(key, { name: e.name, iracing_id: e.iracing_id, seasons: new Set() });
-        Object.assign(nonMembers.get(key), { fileClass: e.class });
-        nonMembers.get(key).seasons.add(label);
-      }
+      problem(label, `${n} sign-up${n > 1 ? 's are' : ' is'} awaiting approval: ${resolved.awaiting.map((m) => m.name).join(', ')}. In Pages CMS, see Approvals, then open the driver under League members, check their class, set this season's sign-up to Approved and save.`);
     }
   }
   for (const e of entries ?? []) {
@@ -225,12 +203,6 @@ for (const file of seasonFiles) {
     const roundPens = penalties.filter((p) => num(p.round) === s.number);
     const { rows, warnings } = scoreRound(race, rules, roundPens, entries);
     for (const w of warnings) problem(where, w);
-    // Drivers who raced without an entry: listed on the members page so they're easy to add.
-    for (const r of rows) {
-      if (r.entry || members.some((m) => m.iracing_id === r.custId)) continue;
-      if (!nonMembers.has(r.custId)) nonMembers.set(r.custId, { name: r.name, iracing_id: r.custId, seasons: new Set() });
-      nonMembers.get(r.custId).seasons.add(label);
-    }
     if (overall) {
       // Scored separately from a fresh copy, so class and overall points don't mix.
       const overallRace = parseIracingResult(json, rel);
@@ -327,26 +299,7 @@ for (const { season, entries } of entryPages) {
 }
 write('index.html', renderRedirect(`${current.id}/index.html`, league));
 write('checks.html', renderChecks({ league, problems, current }));
-write('members.html', renderMembers({
-  league,
-  current,
-  classes,
-  members: members.map((m) => {
-    const r = ratings.get(m.iracing_id);
-    return { ...m, rating: r, suggested: suggestClass(r?.irating, bands), seasons: usage.get(m.iracing_id) ?? [] };
-  }),
-  others: [...nonMembers.values()].filter((n) => !awaiting.has(n.iracing_id ?? n.name)).map((n) => {
-    const r = n.iracing_id ? ratings.get(n.iracing_id) : null;
-    return { ...n, seasons: [...n.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
-  }),
-  awaiting: [...awaiting.values()].map((a) => {
-    // Their latest league race if they've raced with us, otherwise the iRating they gave on the form.
-    const r = (a.iracing_id ? ratings.get(a.iracing_id) : null) ?? (a.irating ? { irating: a.irating, where: 'the sign-up form (their own figure)' } : null);
-    return { ...a, seasons: [...a.seasons], rating: r, suggested: suggestClass(r?.irating, bands) };
-  }),
-  bands,
-  seasons: ordered.map((x) => ({ id: x.id, name: x.name })),
-}));
+
 
 // Shown on the workflow run page in GitHub and Pages CMS.
 if (process.env.GITHUB_STEP_SUMMARY) {
