@@ -14,6 +14,7 @@ import yaml from 'js-yaml';
 import { readEntryCsv } from './lib/entries.js';
 import { fetchSheet } from './lib/sheets.js';
 import { planSignups, buildApprovals } from './lib/signups.js';
+import { parseIracingResult } from './lib/iracing.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const notes = [];
@@ -36,8 +37,28 @@ const dir = (d) => (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join
 
 const seasons = dir('seasons').map((file) => {
   const data = load(path.join(ROOT, 'seasons', file)) ?? {};
-  return { id: file.replace(/\.ya?ml$/, ''), file, name: data.name || file.replace(/\.ya?ml$/, ''), sheet: data.entries_sheet };
+  return { id: file.replace(/\.ya?ml$/, ''), file, name: data.name || file.replace(/\.ya?ml$/, ''), sheet: data.entries_sheet, rounds: data.rounds ?? [] };
 });
+
+// Each driver's iRating from their most recent league race, for the Approvals page.
+// Results that can't be read are skipped here; the build reports them on the checks page.
+const isoDate = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : d ? String(d) : '');
+const ratings = new Map();
+for (const season of seasons) {
+  season.rounds.forEach((r, i) => {
+    if (!r?.results) return;
+    try {
+      const race = parseIracingResult(JSON.parse(fs.readFileSync(path.join(ROOT, String(r.results).replace(/^\/+/, '')), 'utf8')));
+      const when = race.date ?? isoDate(r.date);
+      for (const row of race.rows) {
+        if (row.irating && (!ratings.has(row.custId) || when >= ratings.get(row.custId).date)) {
+          ratings.set(row.custId, { irating: row.irating, date: when, where: `${season.name}, round ${i + 1}` });
+        }
+      }
+    } catch {}
+  });
+}
+const bands = (league.class_by_irating ?? []).filter((b) => b && b.class);
 
 const sheets = [];
 for (const season of seasons.filter((s) => s.sheet)) {
@@ -68,7 +89,7 @@ for (const w of writes) {
 }
 // The Approvals page in Pages CMS. Only rewritten when the list changes.
 const approvalsFile = path.join(ROOT, 'approvals.yml');
-const approvals = yaml.dump(buildApprovals(records, seasons), { lineWidth: -1, noRefs: true });
+const approvals = yaml.dump(buildApprovals(records, seasons, { ratings, bands }), { lineWidth: -1, noRefs: true });
 const header = '# Kept up to date automatically by import-signups.js. Edits here are overwritten:\n# approve sign-ups on the driver\'s record under League members.\n';
 if (!fs.existsSync(approvalsFile) || fs.readFileSync(approvalsFile, 'utf8') !== header + approvals) fs.writeFileSync(approvalsFile, header + approvals);
 

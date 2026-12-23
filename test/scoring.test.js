@@ -446,3 +446,21 @@ test('sign-ups: the Approvals page lists awaiting sign-ups oldest first, and say
   const { writes } = planSignups({ docs: [], sheets: [{ season: s14, rows: [{ name: 'New', iracing_id: 9, class: 'AM' }] }], seasons: [s14], today: '2026-12-23' });
   assert.equal(writes[0].data.signups[0].signed_up, '2026-12-23');
 });
+
+test('sign-ups: Approvals shows iRating (league race first, then the form) and the suggested class', async () => {
+  const { buildApprovals } = await import('../lib/signups.js');
+  const s14 = { id: 'season-14', file: 'season-14.yml', name: 'GT3 Season 14' };
+  const su = (extra) => [{ season: 'seasons/season-14.yml', status: 'awaiting', asked_class: 'AM', ...extra }];
+  const records = [
+    { file: 'a.yml', data: { name: 'Raced', iracing_id: 1, class: 'AM', signups: su({ form_irating: 900 }) } },
+    { file: 'b.yml', data: { name: 'Form', iracing_id: 2, class: 'AM', signups: su({ form_irating: 1200 }) } },
+    { file: 'c.yml', data: { name: 'Unknown', iracing_id: 3, class: 'AM', signups: su() } },
+  ];
+  const bands = [{ class: 'Elite', min_irating: 2501 }, { class: 'PRO', min_irating: 1500 }, { class: 'AM', min_irating: 0 }];
+  const ratings = new Map([[1, { irating: 1650, where: 'Festive, round 1' }]]);
+  const a = buildApprovals(records, [s14], { ratings, bands }).awaiting;
+  const by = Object.fromEntries(a.map((x) => [x.driver, x]));
+  assert.deepEqual([by.Raced.irating, by.Raced.irating_from, by.Raced.suggested_class, by.Raced.check], [1650, 'Festive, round 1', 'PRO', 'Asked for AM, but their iRating suggests PRO']);
+  assert.deepEqual([by.Form.irating, by.Form.suggested_class, by.Form.check], [1200, 'AM', '']);
+  assert.deepEqual([by.Unknown.irating, by.Unknown.suggested_class], ['', '']);
+});

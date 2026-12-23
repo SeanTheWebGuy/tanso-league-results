@@ -51,3 +51,10 @@ links:
     url: https://tansoracinggroup.co.uk
   - label: Discord
     url: https://discord.gg/CuYzPHDWYB
+class_by_irating:
+  - class: Elite
+    min_irating: 2501
+  - class: PRO
+    min_irating: 1500
+  - class: AM
+    min_irating: 0

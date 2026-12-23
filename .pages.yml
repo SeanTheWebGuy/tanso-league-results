@@ -64,7 +64,7 @@ content:
         list:
           collapsible:
             collapsed: false
-            summary: '{fields.driver} · {fields.season}'
+            summary: '{fields.driver} · {fields.season} · asked {fields.asked_class}'
         fields:
           - name: driver
             label: Driver
@@ -80,6 +80,19 @@ content:
             type: string
           - name: class
             label: Class on their member record
+            type: string
+          - name: irating
+            label: iRating
+            type: string
+          - name: irating_from
+            label: iRating from
+            type: string
+          - name: suggested_class
+            label: Suggested class
+            type: string
+            description: From their iRating and the bands in League settings (Suggested class by iRating). Only a guide; the admins decide.
+          - name: check
+            label: Worth checking
             type: string
           - name: signed_up
             label: Signed up
@@ -326,6 +339,27 @@ content:
             label: Points deducted for any other change
             type: number
             description: Set to 0 to switch the rule off.
+            options:
+              min: 0
+      - name: class_by_irating
+        label: Suggested class by iRating
+        description: Used to suggest a class for each driver on the **Approvals** page, from their iRating. A driver gets the highest class whose minimum iRating they reach. Only a guide; the class in League members decides.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.class}: {fields.min_irating}+'
+        fields:
+          - name: class
+            label: Class
+            type: select
+            required: true
+            options:
+              values: [Elite, PRO, AM]
+          - name: min_irating
+            label: Minimum iRating
+            type: number
+            required: true
             options:
               min: 0
       - name: overall_table
