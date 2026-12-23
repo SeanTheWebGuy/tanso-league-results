@@ -441,7 +441,8 @@ test('sign-ups: the Approvals page lists awaiting sign-ups oldest first, and say
   ];
   const a = buildApprovals(records, [s14]);
   assert.equal(a.status, '2 sign-ups awaiting approval');
-  assert.deepEqual(a.awaiting.map((x) => [x.driver, x.season, x.asked_class, x.class]), [['Early', 'GT3 Season 14', 'Elite', 'PRO'], ['Late', 'GT3 Season 14', 'AM', 'AM']]);
+  assert.deepEqual(a.seasons.map((g) => [g.season, g.waiting]), [['GT3 Season 14', '2 awaiting approval']]);
+  assert.deepEqual(a.seasons[0].drivers.map((x) => [x.driver, x.asked_class, x.class]), [['Early', 'Elite', 'PRO'], ['Late', 'AM', 'AM']]);
   assert.equal(buildApprovals([records[2]], [s14]).status, 'Nothing to approve');
   const { writes } = planSignups({ docs: [], sheets: [{ season: s14, rows: [{ name: 'New', iracing_id: 9, class: 'AM' }] }], seasons: [s14], today: '2026-12-23' });
   assert.equal(writes[0].data.signups[0].signed_up, '2026-12-23');
@@ -458,9 +459,32 @@ test('sign-ups: Approvals shows iRating (league race first, then the form) and t
   ];
   const bands = [{ class: 'Elite', min_irating: 2501 }, { class: 'PRO', min_irating: 1500 }, { class: 'AM', min_irating: 0 }];
   const ratings = new Map([[1, { irating: 1650, where: 'Festive, round 1' }]]);
-  const a = buildApprovals(records, [s14], { ratings, bands }).awaiting;
+  const a = buildApprovals(records, [s14], { ratings, bands }).seasons[0].drivers;
   const by = Object.fromEntries(a.map((x) => [x.driver, x]));
   assert.deepEqual([by.Raced.irating, by.Raced.irating_from, by.Raced.suggested_class, by.Raced.check], [1650, 'Festive, round 1', 'PRO', 'Asked for AM, but their iRating suggests PRO']);
   assert.deepEqual([by.Form.irating, by.Form.suggested_class, by.Form.check], [1200, 'AM', '']);
   assert.deepEqual([by.Unknown.irating, by.Unknown.suggested_class], ['', '']);
+});
+
+test('two seasons at once: grouped approvals, a class per season, and single-class seasons', async () => {
+  const { buildApprovals } = await import('../lib/signups.js');
+  const { readMembers, resolveEntries } = await import('../lib/members.js');
+  const gt3 = { id: 'gt3', file: 'gt3.yml', name: 'GT3' };
+  const m2 = { id: 'm2', file: 'm2.yml', name: 'BMW M2', single: true };
+  const raw = [
+    { name: 'Ann', iracing_id: 1, class: 'PRO', signups: [
+      { season: 'seasons/gt3.yml', status: 'approved' },
+      { season: 'seasons/m2.yml', status: 'approved', class: 'Elite' },
+    ] },
+    { name: 'Bob', iracing_id: 2, class: 'AM', signups: [
+      { season: 'seasons/gt3.yml', status: 'awaiting', asked_class: 'AM' },
+      { season: 'seasons/m2.yml', status: 'awaiting', asked_class: 'AM' },
+    ] },
+  ];
+  const { members } = readMembers(raw, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(resolveEntries({ members, season: gt3 }).entries.map((e) => [e.name, e.class]), [['Ann', 'PRO']]);
+  assert.deepEqual(resolveEntries({ members, season: m2 }).entries.map((e) => [e.name, e.class, e.classFrom]), [['Ann', 'Elite', 'season']]);
+  const a = buildApprovals(raw.map((data, i) => ({ file: `${i}.yml`, data })), [gt3, m2], { bands: [{ class: 'AM', min_irating: 0 }] });
+  assert.equal(a.status, '2 sign-ups awaiting approval: GT3 1, BMW M2 1');
+  assert.deepEqual(a.seasons.map((g) => [g.season, g.drivers[0].class]), [['GT3', 'AM'], ['BMW M2', 'Single class season']]);
 });

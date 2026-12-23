@@ -56,48 +56,61 @@ content:
         label: Sign-ups
         type: string
         readonly: true
-        description: 'Updated automatically every hour, and a minute or two after anyone saves. **To approve a driver:** open **League members** (drivers awaiting approval are at the top), open the driver, check their **Class**, change their **Season sign-up** to **Approved** and click **Save**.'
-      - name: awaiting
+        description: 'Updated automatically every hour, and a minute or two after anyone saves. **To approve a driver:** open **League members** (drivers awaiting approval are at the top), open the driver, check their **Class** (or set a **Class for this season** on the sign-up, if it''s different for this season), change the sign-up''s status to **Approved** and click **Save**.'
+      - name: seasons
         label: Awaiting approval
         type: object
         readonly: true
         list:
           collapsible:
             collapsed: false
-            summary: '{fields.driver} · {fields.season} · asked {fields.asked_class}'
+            summary: '{fields.season}: {fields.waiting}'
         fields:
-          - name: driver
-            label: Driver
-            type: string
-          - name: iracing_id
-            label: iRacing customer ID
-            type: number
           - name: season
             label: Season
             type: string
-          - name: asked_class
-            label: Class they asked for
+          - name: waiting
+            label: Waiting
             type: string
-          - name: class
-            label: Class on their member record
-            type: string
-          - name: irating
-            label: iRating
-            type: string
-          - name: irating_from
-            label: iRating from
-            type: string
-          - name: suggested_class
-            label: Suggested class
-            type: string
-            description: From their iRating and the bands in League settings (Suggested class by iRating). Only a guide; the admins decide.
-          - name: check
-            label: Worth checking
-            type: string
-          - name: signed_up
-            label: Signed up
-            type: string
-            description: The day the sign-up was first picked up (blank for sign-ups from before this was added).
+          - name: drivers
+            label: Drivers
+            type: object
+            list:
+              collapsible:
+                collapsed: false
+                summary: '{fields.driver} · {fields.class}'
+            fields:
+              - name: driver
+                label: Driver
+                type: string
+              - name: iracing_id
+                label: iRacing customer ID
+                type: number
+              - name: asked_class
+                label: Class they asked for
+                type: string
+              - name: class
+                label: Class they'll race in
+                type: string
+                description: Their Class for this season if set on their sign-up, otherwise their Class.
+              - name: irating
+                label: iRating
+                type: string
+              - name: irating_from
+                label: iRating from
+                type: string
+              - name: suggested_class
+                label: Suggested class
+                type: string
+                description: From their iRating and the bands in League settings (Suggested class by iRating). Only a guide; the admins decide.
+              - name: check
+                label: Worth checking
+                type: string
+              - name: signed_up
+                label: Signed up
+                type: string
+                description: The day the sign-up was first picked up (blank for sign-ups from before this was added).
+
   - name: seasons
     label: Seasons
     icon: Flag02
@@ -125,6 +138,18 @@ content:
         label: Car or class
         type: string
         description: Optional, shown under the season name, e.g. GT3.
+      - name: single_class
+        label: Single class (no Elite/PRO/AM)
+        type: boolean
+        default: false
+        description: 'Turn on to score everyone together in one table, e.g. for a one-make series like the BMW M2. Drivers'' classes are ignored for this season.'
+      - name: classes
+        label: Classes this season
+        type: select
+        description: 'Optional. Leave empty to use all the league''s classes (Elite, PRO, AM). Pick some to run only those, e.g. PRO and AM. Ignored if **Single class** is on.'
+        options:
+          multiple: true
+          values: [Elite, PRO, AM]
       - name: broadcast
         label: Broadcast link
         type: string
@@ -449,10 +474,16 @@ content:
                 - { value: awaiting, label: Awaiting approval }
                 - { value: approved, label: Approved }
                 - { value: declined, label: Declined }
+          - name: class
+            label: Class for this season
+            type: select
+            description: 'Optional. Leave empty to use their **Class** above. Set it when they race in a different class in this season, e.g. PRO in GT3 but Elite in the M2.'
+            options:
+              values: [Elite, PRO, AM]
           - name: asked_class
             label: Class they asked for
             type: select
-            description: From the sign-up form. For reference; the class above is the one used.
+            description: From the sign-up form, for reference.
             options:
               values: [Elite, PRO, AM]
       - name: awaiting_approval

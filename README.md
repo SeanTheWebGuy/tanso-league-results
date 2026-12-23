@@ -170,3 +170,13 @@ npm run preview
 | `style.css` | All styling |
 
 A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_rounds`, `min_laps_percent` or `overall_table` by adding them to its `.yml` file by hand (Pages CMS keeps them when saving); see `seasons/festive-fun-races-2026.yml`. `BUILD_DATE=2027-01-01 node build.js` builds the site as it will look on that date. The classes are set by `classes` in `league.yml`; if you change them, update the class choices in `.pages.yml` to match.
+
+### Running two seasons at once
+
+You can run seasons side by side, e.g. GT3 and a BMW M2 series:
+
+- **Homepage:** while more than one season is running, the homepage shows a card for each (next race, leaders, and links to Standings, Results and Entries). A season counts as running from two weeks before its first race until three days after its last. With one season running, the homepage goes straight to it. **League settings → Homepage season** still overrides this.
+- **Classes:** each season can use all the league's classes, just some of them (**Classes this season**), or none (**Single class**, which scores everyone together, e.g. a one-make series).
+- **A different class in one season:** on the driver's record under League members, set **Class for this season** on that season's sign-up. Their normal **Class** is used everywhere else.
+- **Approvals:** sign-ups are grouped by season, so a driver who signs up for both appears under each, and each is approved separately.
+

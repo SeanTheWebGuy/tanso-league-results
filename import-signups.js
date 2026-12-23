@@ -37,7 +37,7 @@ const dir = (d) => (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join
 
 const seasons = dir('seasons').map((file) => {
   const data = load(path.join(ROOT, 'seasons', file)) ?? {};
-  return { id: file.replace(/\.ya?ml$/, ''), file, name: data.name || file.replace(/\.ya?ml$/, ''), sheet: data.entries_sheet, rounds: data.rounds ?? [] };
+  return { id: file.replace(/\.ya?ml$/, ''), file, name: data.name || file.replace(/\.ya?ml$/, ''), sheet: data.entries_sheet, rounds: data.rounds ?? [], single: data.single_class === true };
 });
 
 // Each driver's iRating from their most recent league race, for the Approvals page.

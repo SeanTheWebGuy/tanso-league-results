@@ -17,11 +17,11 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
-import { readEntryCsv } from './lib/entries.js';
+import { readEntryCsv, matchClass } from './lib/entries.js';
 import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
-import { orderSeasons, pickCurrentSeason, ukToday } from './lib/seasons.js';
+import { orderSeasons, pickCurrentSeason, runningSeasons, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, renderHome,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -95,7 +95,6 @@ league.links = (league.links ?? []).filter((l) => l && (l.label || l.url)).flatM
 // Driver classes (e.g. Elite, PRO, AM). With classes, points are scored within
 // class and each class has its own championship table.
 const classes = (league.classes ?? []).map((c) => String(c).trim()).filter(Boolean);
-const classMode = classes.length > 0;
 
 // ── League members ───────────────────────────────────────────────
 // One file per driver in members/, managed in Pages CMS under League members.
@@ -137,11 +136,17 @@ for (const file of seasonFiles) {
     ...Object.fromEntries(Object.entries(cfg).filter(([k, v]) => ['points', 'drop_rounds', 'min_laps_percent', 'clean_bonus', 'car_change', 'overall_table'].includes(k) && v !== '' && v != null)),
     bonus: { ...league.bonus, ...cfg.bonus },
   };
-  // The entry list: drivers picked in Pages CMS plus any uploaded CSV file, with
-  // names and classes from the members list (see lib/members.js for which class wins).
+  // This season's classes: the league's (Elite, PRO, AM), a chosen few of them, or
+  // none at all for a single-class season where everyone is scored together.
+  const picked = (Array.isArray(cfg.classes) ? cfg.classes : cfg.classes ? [cfg.classes] : []).map((c) => matchClass(c, classes)).filter(Boolean);
+  const seasonClasses = cfg.single_class === true ? [] : picked.length ? classes.filter((c) => picked.includes(c)) : classes;
+  const seasonClassMode = seasonClasses.length > 0;
+  // The entry list: drivers approved under League members, picked in Pages CMS or in an
+  // uploaded CSV file, with names and classes from the members list (see lib/members.js
+  // for which class wins).
   let entries = null;
   let fromFile = [];
-  if (classMode && cfg.entries_file) {
+  if (cfg.entries_file) {
     const rel = repoPath(cfg.entries_file);
     try {
       const { entries: rows, problems: fileProblems } = readEntryCsv(fs.readFileSync(path.join(ROOT, rel), 'utf8'), classes);
@@ -154,7 +159,7 @@ for (const file of seasonFiles) {
   // Sign-ups from the season's Google Sheet are added to League members by
   // import-signups.js (run by the publish workflow before this build); approved ones
   // are entered below.
-  if (classMode) {
+  {
     const resolved = resolveEntries({ typed: cfg.entries ?? [], fromFile, members, season: { id, file, name: label } });
     for (const p of resolved.problems) problem(label, p);
     entries = resolved.entries;
@@ -163,9 +168,17 @@ for (const file of seasonFiles) {
       problem(label, `${n} sign-up${n > 1 ? 's are' : ' is'} awaiting approval: ${resolved.awaiting.map((m) => m.name).join(', ')}. In Pages CMS, see Approvals, then open the driver under League members, check their class, set this season's sign-up to Approved and save.`);
     }
   }
-  for (const e of entries ?? []) {
-    if (e.class && !classes.includes(e.class)) problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of the league's classes (${classes.join(', ')}).`);
+  if (!seasonClassMode) {
+    for (const e of entries) e.class = null; // one class: everyone scored together
+  } else {
+    for (const e of entries) {
+      if (e.class && !seasonClasses.includes(e.class)) {
+        problem(label, `${e.name || e.iracing_id} is in class "${e.class}", which isn't one of this season's classes (${seasonClasses.join(', ')}). Give them a class for this season: on their sign-up under League members, or on the season's entry list.`);
+      }
+    }
   }
+  // Scoring by class needs the entry list; a single-class season is scored without one.
+  const scoringEntries = seasonClassMode ? entries : null;
   const penalties = (cfg.penalties ?? []).filter((p) => p && (p.driver || p.round));
   const schedule = (cfg.rounds ?? []).map((r, i) => ({
     number: i + 1,
@@ -176,7 +189,7 @@ for (const file of seasonFiles) {
   }));
   // With classes, an optional overall championship scores everyone together by
   // overall finishing position, ignoring class.
-  const overall = classMode && rules.overall_table === true;
+  const overall = seasonClassMode && rules.overall_table === true;
 
   const rounds = [];
   const overallRounds = [];
@@ -201,13 +214,13 @@ for (const file of seasonFiles) {
       }
     }
     const roundPens = penalties.filter((p) => num(p.round) === s.number);
-    const { rows, warnings } = scoreRound(race, rules, roundPens, entries);
+    const { rows, warnings } = scoreRound(race, rules, roundPens, scoringEntries);
     for (const w of warnings) problem(where, w);
     if (overall) {
       // Scored separately from a fresh copy, so class and overall points don't mix.
       const overallRace = parseIracingResult(json, rel);
       for (const row of overallRace.rows) row.iracingName = row.name;
-      overallRounds.push({ number: s.number, rows: scoreRound(overallRace, rules, roundPens, entries, { overall: true }).rows });
+      overallRounds.push({ number: s.number, rows: scoreRound(overallRace, rules, roundPens, scoringEntries, { overall: true }).rows });
     }
     rounds.push({
       number: s.number,
@@ -247,11 +260,11 @@ for (const file of seasonFiles) {
     problem(label, `the broadcast link "${broadcast}" isn't a full web address (it should start with https://), so it was left out.`);
     broadcast = '';
   }
-  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes, overall, hasEntries: !!entries?.length };
+  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes: seasonClasses, overall, hasEntries: !!entries?.length };
   // One table per class (scored on class positions), or a single overall table.
   const inClass = (list, cls) =>
     list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));
-  const tables = (classMode ? classes : [null]).map((cls) => {
+  const tables = (seasonClassMode ? seasonClasses : [null]).map((cls) => {
     const list = cls ? inClass(rounds, cls) : rounds;
     return {
       cls,
@@ -288,7 +301,10 @@ const ordered = orderSeasons(seasons);
 const pinned = league.current_season ? ordered.find((s) => isSeason(league.current_season, { id: s.id, file: `${s.id}.yml`, name: s.name })) : null;
 if (league.current_season && !pinned) problem('League settings', `the Homepage season "${league.current_season}" doesn't match any season, so the homepage picked one automatically. Pick the season again, or clear the setting.`);
 if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League settings (clear it to go back to automatic).`);
-const current = pinned ?? pickCurrentSeason(ordered, today);
+// With more than one season running (e.g. GT3 and a BMW M2 series), the homepage shows
+// a card for each instead of picking one.
+const running = runningSeasons(ordered, today);
+const current = pinned ?? (running.length === 1 ? running[0] : null) ?? pickCurrentSeason(ordered, today);
 write('seasons.html', renderSeasons({ league, seasons: ordered, current }));
 for (const { season, entries } of entryPages) {
   write(`${season.id}/entries.html`, renderEntries({
@@ -297,7 +313,12 @@ for (const { season, entries } of entryPages) {
     drivers: entries.map((e) => ({ name: e.name, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
   }));
 }
-write('index.html', renderRedirect(`${current.id}/index.html`, league));
+if (!pinned && running.length > 1) {
+  write('index.html', renderHome({ league, seasons: running, today }));
+  console.log(`Homepage: ${running.length} seasons are running (${running.map((s) => s.name).join(', ')}), so it shows a card for each.`);
+} else {
+  write('index.html', renderRedirect(`${current.id}/index.html`, league));
+}
 write('checks.html', renderChecks({ league, problems, current }));
 
 
