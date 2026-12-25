@@ -3,3 +3,9 @@ iracing_id: 1059650
 class: PRO
 requested_class: ''
 class_history: []
+signups:
+  - season: seasons/season-14.yml
+    status: awaiting
+    asked_class: PRO
+    signed_up: '2026-12-25'
+awaiting_approval: GT3 Season 14

@@ -1,4 +1,16 @@
 # Kept up to date automatically by import-signups.js. Edits here are overwritten:
 # approve sign-ups on the driver's record under League members.
-status: Nothing to approve
-seasons: []
+status: 1 sign-up awaiting approval
+seasons:
+  - season: GT3 Season 14
+    waiting: 1 awaiting approval
+    drivers:
+      - driver: Glenn Ablard
+        iracing_id: 1059650
+        asked_class: PRO
+        class: PRO
+        irating: 2316
+        irating_from: Festive Fun Races 2026, round 1
+        suggested_class: PRO
+        check: ''
+        signed_up: '2026-12-25'
