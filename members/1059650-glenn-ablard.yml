@@ -1,11 +1,11 @@
 name: Glenn Ablard
 iracing_id: 1059650
 class: PRO
-requested_class: ""
+requested_class: ''
 signups:
   - season: seasons/season-14.yml
     status: approved
     class: PRO
     asked_class: PRO
-awaiting_approval: GT3 Season 14
+awaiting_approval: ''
 class_history: []
