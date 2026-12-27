@@ -1,0 +1,11 @@
+name: Yan Whittaker
+iracing_id: 1162986
+class: PRO
+requested_class: PRO
+class_history: []
+signups:
+  - season: seasons/season-14.yml
+    status: awaiting
+    asked_class: PRO
+    signed_up: '2026-12-27'
+awaiting_approval: GT3 Season 14
