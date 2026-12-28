@@ -2,10 +2,9 @@ name: Simon Nelthorpe
 iracing_id: 1139554
 class: PRO
 requested_class: PRO
-class_history: []
 signups:
   - season: seasons/season-14.yml
-    status: awaiting
+    status: approved
     asked_class: PRO
-    signed_up: '2026-12-28'
 awaiting_approval: GT3 Season 14
+class_history: []
