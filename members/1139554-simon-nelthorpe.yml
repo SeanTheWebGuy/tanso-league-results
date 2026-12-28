@@ -6,5 +6,5 @@ signups:
   - season: seasons/season-14.yml
     status: approved
     asked_class: PRO
-awaiting_approval: GT3 Season 14
+awaiting_approval: ''
 class_history: []
