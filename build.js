@@ -22,7 +22,7 @@ import { readEntryCsv, matchClass } from './lib/entries.js';
 import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, runningSeasons, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, setAssetVersion,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, renderPastSeasons, setAssetVersion,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -188,7 +188,14 @@ for (const file of seasonFiles) {
     car: r?.car ? String(r.car).trim() : '',
     date: isoDate(r?.date),
     results: r?.results,
+    video: r?.video ? String(r.video).trim() : '',
   }));
+  for (const r of schedule) {
+    if (r.video && !isUrl(r.video)) {
+      problem(`${label}, round ${r.number}`, `the video link "${r.video}" isn't a full web address (it should start with https://), so it was left out.`);
+      r.video = '';
+    }
+  }
   // With classes, an optional overall championship scores everyone together by
   // overall finishing position, ignoring class.
   const overall = seasonClassMode && rules.overall_table === true;
@@ -228,6 +235,7 @@ for (const file of seasonFiles) {
       number: s.number,
       track: s.track || race.track,
       car: s.car,
+      video: s.video,
       date: race.date ?? s.date,
       subsessionId: race.subsessionId,
       minLapsPercent: rules.min_laps_percent ?? 0,
@@ -262,7 +270,24 @@ for (const file of seasonFiles) {
     problem(label, `the broadcast link "${broadcast}" isn't a full web address (it should start with https://), so it was left out.`);
     broadcast = '';
   }
-  const season = { id, name: label, car: cfg.car, broadcast, schedule, totalRounds, classes: seasonClasses, overall, hasEntries: !!entries?.length };
+  // Sponsor logos, shown to the right of the headings on the season's pages.
+  const sponsors = [];
+  for (const sp of cfg.sponsors ?? []) {
+    if (!sp || (!sp.name && !sp.logo)) continue;
+    const who = String(sp.name ?? '').trim() || 'a sponsor';
+    const logo = repoPath(sp.logo);
+    if (!logo || !fs.existsSync(path.join(ROOT, logo))) {
+      problem(label, `the logo for ${who} ${logo ? "couldn't be found" : "hasn't been uploaded"}, so it was left out. Upload it again under Sponsors.`);
+      continue;
+    }
+    let url = String(sp.url ?? '').trim();
+    if (url && !isUrl(url)) {
+      problem(label, `the link for ${who} "${url}" isn't a full web address (it should start with https://), so their logo isn't linked.`);
+      url = '';
+    }
+    sponsors.push({ name: who === 'a sponsor' ? 'Sponsor' : who, logo, url });
+  }
+  const season = { id, name: label, sponsors, car: cfg.car, broadcast, schedule, totalRounds, classes: seasonClasses, overall, hasEntries: !!entries?.length };
   // One table per class (scored on class positions), or a single overall table.
   const inClass = (list, cls) =>
     list.map((r) => ({ number: r.number, rows: r.rows.filter((x) => x.cls === cls).map((x) => ({ ...x, position: x.classPosition })) }));
@@ -305,9 +330,11 @@ if (league.current_season && !pinned) problem('League settings', `the Homepage s
 if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League settings (clear it to go back to automatic).`);
 // With more than one season running (e.g. GT3 and a BMW M2 series), the homepage shows
 // a card for each instead of picking one.
-const running = runningSeasons(ordered, today);
+// Finished seasons (every round has results) move to Past seasons straight away.
+const running = runningSeasons(ordered, today).filter((s) => !s.complete);
 const current = pinned ?? (running.length === 1 ? running[0] : null) ?? pickCurrentSeason(ordered, today);
-write('seasons.html', renderSeasons({ league, seasons: ordered, running, today }));
+write('seasons.html', renderSeasons({ league, seasons: ordered, live: running, today }));
+write('past-seasons.html', renderPastSeasons({ league, seasons: ordered, live: running, today }));
 for (const { season, entries } of entryPages) {
   write(`${season.id}/entries.html`, renderEntries({
     league,

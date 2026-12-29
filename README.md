@@ -180,3 +180,9 @@ You can run seasons side by side, e.g. GT3 and a BMW M2 series:
 - **A different class in one season:** on the driver's record under League members, set **Class for this season** on that season's sign-up. Their normal **Class** is used everywhere else.
 - **Approvals:** sign-ups are grouped by season, so a driver who signs up for both appears under each, and each is approved separately.
 
+### Sponsors and video links
+
+- **Sponsor logos:** open the season and add each sponsor under **Sponsors** (name, logo and, if you like, their website). The logos show to the right of the headings on every page of that season, each scaled to fit the same size of tile, so any size or colour works. Transparent PNGs or SVGs look best.
+- **Video for a round:** open the round and paste the broadcast or replay link into **Video link**. It shows as **Watch** in the last column of the Results page, and as **Watch the race** on the round's page.
+- **Past seasons:** finished seasons (every round has results) move off the Seasons page to **Past seasons**, linked at the bottom of it.
+

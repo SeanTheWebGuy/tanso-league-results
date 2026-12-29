@@ -154,6 +154,30 @@ content:
         label: Broadcast link
         type: string
         description: Optional, e.g. your YouTube or Twitch channel or playlist for this season (starting https://). A **Broadcast** button appears in the menu on this season's pages only. Leave empty to hide it.
+      - name: sponsors
+        label: Sponsors
+        description: 'Optional. Logos shown to the right of the headings on every page of this season, in this order. Any size or colour works; a PNG or SVG with a transparent background looks best.'
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.name}'
+        fields:
+          - name: name
+            label: Sponsor name
+            type: string
+            required: true
+            description: Shown if the logo can't load, and read out by screen readers.
+          - name: logo
+            label: Logo
+            type: image
+            required: true
+            options:
+              media: images
+          - name: url
+            label: Website (optional)
+            type: string
+            description: The logo links here, opening in a new tab. Start with https://
       - name: entries_file
         label: Entry list file (CSV)
         type: file
@@ -219,6 +243,10 @@ content:
             options:
               media: results
               extensions: [json]
+          - name: video
+            label: Video link (optional)
+            type: string
+            description: 'The broadcast or replay for this round, e.g. a YouTube or Twitch link. Shown as **Watch** in the last column of the Results page, and on the round''s page.'
       - name: penalties
         label: Penalties
         description: 'Add one entry per penalty. Results and standings recalculate automatically.'
