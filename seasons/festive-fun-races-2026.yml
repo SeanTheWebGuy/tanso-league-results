@@ -5,6 +5,8 @@ car_change:
   penalty: 0
 name: Festive Fun Races 2026
 car: ""
+single_class: false
+classes: []
 entries_file: /entry-lists/eventresult_90914180_0.csv
 entries: []
 rounds:
@@ -15,5 +17,5 @@ rounds:
   - track: Circuito de Navarra – Speed Circuit
     date: 2026-12-28
     car: Radical SR8
-    results: ""
+    results: /results/eventresult-91083194.json
 penalties: []
