@@ -199,3 +199,7 @@ tr[hidden] { display: none; }
 .season-card h2 a { color: inherit; text-decoration: none; }
 .season-card p { margin: 0; }
 .season-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: auto !important; padding-top: .4rem; font-weight: 600; }
+.season-title { margin-bottom: .1rem; }
+.season-title a { color: inherit; text-decoration: none; }
+.season-title a:hover { text-decoration: underline; }
+h2.page-title { font-size: 1.4rem; margin: 0 0 1rem; color: var(--blue-ink); }
