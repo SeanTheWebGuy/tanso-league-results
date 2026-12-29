@@ -13,6 +13,7 @@
 // listed on dist/checks.html instead.
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
@@ -21,7 +22,7 @@ import { readEntryCsv, matchClass } from './lib/entries.js';
 import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, runningSeasons, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, renderHome,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, renderHome, setAssetVersion,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -113,6 +114,7 @@ const entryPages = []; // { season, entries }: each season's Entries page
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'style.css'), path.join(OUT, 'style.css'));
+setAssetVersion(createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'style.css'))).digest('hex').slice(0, 10));
 if (fs.existsSync(path.join(ROOT, 'assets'))) fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 const write = (rel, html) => {
   const file = path.join(OUT, rel);
