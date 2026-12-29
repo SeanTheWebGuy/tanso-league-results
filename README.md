@@ -183,6 +183,7 @@ You can run seasons side by side, e.g. GT3 and a BMW M2 series:
 ### Sponsors and video links
 
 - **Sponsor logos:** open the season and add each sponsor under **Sponsors** (name, logo and, if you like, their website). The logos show to the right of the headings on every page of that season, each scaled to fit the same size of tile, so any size or colour works. Transparent PNGs or SVGs look best.
-- **Video for a round:** open the round and paste the broadcast or replay link into **Video link**. It shows as **Watch** in the last column of the Results page, and as **Watch the race** on the round's page.
+- **Video for a round:** open the round and paste the YouTube link into **Video link**. It shows as **Watch**, with the YouTube logo, in the last column of the Results page, and as a red **Watch this race on YouTube** button on the round's page.
+- **Season broadcast link:** shows as a red **Broadcast** item in the menu, a **Watch the broadcasts on YouTube** button under the headings on the season's pages, and a link on its homepage card.
 - **Past seasons:** finished seasons (every round has results) move off the Seasons page to **Past seasons**, linked at the bottom of it.
 
