@@ -342,11 +342,12 @@ for (const { season, entries } of entryPages) {
     drivers: entries.map((e) => ({ name: e.name, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
   }));
 }
-if (!pinned && running.length > 1) {
-  write('index.html', renderRedirect('seasons.html', league)); // the Seasons page shows a card for each
-  console.log(`Homepage: ${running.length} seasons are running (${running.map((s) => s.name).join(', ')}), so it goes to the Seasons page.`);
+// The homepage is the Seasons page (current season cards, then those coming up), unless
+// League settings' Homepage season sends it straight to one season.
+if (pinned) {
+  write('index.html', renderRedirect(`${pinned.id}/index.html`, league));
 } else {
-  write('index.html', renderRedirect(`${current.id}/index.html`, league));
+  write('index.html', renderSeasons({ league, seasons: ordered, live: running, today }));
 }
 write('checks.html', renderChecks({ league, problems, current }));
 

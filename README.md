@@ -175,7 +175,7 @@ A season can override `points`, `bonus`, `clean_bonus`, `car_change`, `drop_roun
 
 You can run seasons side by side, e.g. GT3 and a BMW M2 series:
 
-- **Homepage:** while more than one season is running, the homepage goes to the **Seasons** page, which shows a card for each current season (next race, leaders, and links to Standings, Results and Entries), then seasons coming up and past seasons. A season counts as running from two weeks before its first race until three days after its last. With one season running, the homepage goes straight to it. **League settings → Homepage season** still overrides this.
+- **Homepage:** the homepage is the **Seasons** page: a card for each current season (next race, leaders, and links to Standings, Results and Entries), then seasons coming up, and a link to past seasons. **League settings → Homepage season** can send it straight to one season instead. A season counts as running from two weeks before its first race until three days after its last. With one season running, the homepage goes straight to it. **League settings → Homepage season** still overrides this.
 - **Classes:** each season can use all the league's classes, just some of them (**Classes this season**), or none (**Single class**, which scores everyone together, e.g. a one-make series).
 - **A different class in one season:** on the driver's record under League members, set **Class for this season** on that season's sign-up. Their normal **Class** is used everywhere else.
 - **Approvals:** sign-ups are grouped by season, so a driver who signs up for both appears under each, and each is approved separately.
