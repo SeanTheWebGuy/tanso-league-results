@@ -22,7 +22,7 @@ import { readEntryCsv, matchClass } from './lib/entries.js';
 import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, runningSeasons, ukToday } from './lib/seasons.js';
 import {
-  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, renderHome, setAssetVersion,
+  renderStandings, renderRound, renderSchedule, renderSeasons, renderRedirect, renderChecks, renderEntries, setAssetVersion,
 } from './lib/render.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -307,7 +307,7 @@ if (pinned) console.log(`Homepage season pinned to ${pinned.name} in League sett
 // a card for each instead of picking one.
 const running = runningSeasons(ordered, today);
 const current = pinned ?? (running.length === 1 ? running[0] : null) ?? pickCurrentSeason(ordered, today);
-write('seasons.html', renderSeasons({ league, seasons: ordered, current, running: pinned ? [pinned] : running }));
+write('seasons.html', renderSeasons({ league, seasons: ordered, running, today }));
 for (const { season, entries } of entryPages) {
   write(`${season.id}/entries.html`, renderEntries({
     league,
@@ -316,8 +316,8 @@ for (const { season, entries } of entryPages) {
   }));
 }
 if (!pinned && running.length > 1) {
-  write('index.html', renderHome({ league, seasons: running, today }));
-  console.log(`Homepage: ${running.length} seasons are running (${running.map((s) => s.name).join(', ')}), so it shows a card for each.`);
+  write('index.html', renderRedirect('seasons.html', league)); // the Seasons page shows a card for each
+  console.log(`Homepage: ${running.length} seasons are running (${running.map((s) => s.name).join(', ')}), so it goes to the Seasons page.`);
 } else {
   write('index.html', renderRedirect(`${current.id}/index.html`, league));
 }
