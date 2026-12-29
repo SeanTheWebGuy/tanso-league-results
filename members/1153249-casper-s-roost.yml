@@ -1,0 +1,7 @@
+name: Casper S Roost
+iracing_id: 1153249
+class: AM
+signups:
+  - season: seasons/festive-fun-races-2026.yml
+    status: approved
+    class: AM
