@@ -2,9 +2,12 @@ name: Christopher Haines
 iracing_id: 1145215
 class: AM
 requested_class: AM
-class_history: []
 signups:
   - season: seasons/season-14.yml
     status: approved
     asked_class: AM
-awaiting_approval: ''
+  - season: seasons/festive-fun-races-2026.yml
+    status: approved
+    class: AM
+awaiting_approval: ""
+class_history: []
