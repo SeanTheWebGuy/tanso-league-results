@@ -1,11 +1,15 @@
 name: GT3 Season 14
 car: GT3
+single_class: false
+classes: []
+sponsors: []
 entries_sheet: https://docs.google.com/spreadsheets/d/e/2PACX-1vQDMXTNOy4m-pD5H6aEJWLbmxUSJ54JIhqdM3u2wAENcSt6kxxyPSUpZ0EFALgEsq4qTSFRVU9CZ4RX/pubhtml?gid=1830428772&single=true
 entries: []
 rounds:
   - track: Mobility Resort Motegi – Grand Prix
     date: 2027-01-04
     results: ""
+    video: https://www.youtube.com/watch?v=9bHliNpiaE8&t=1703s
   - track: Canadian Tire Motorsports Park
     date: 2027-01-11
     results: ""
