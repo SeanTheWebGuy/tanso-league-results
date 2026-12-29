@@ -2,7 +2,10 @@ name: GT3 Season 14
 car: GT3
 single_class: false
 classes: []
-sponsors: []
+sponsors:
+  - name: Racing Men
+    logo: /assets/screenshot-20261018-175113-whatsappbusiness.jpg
+    url: https://www.facebook.com/racingmenofficial/
 entries_sheet: https://docs.google.com/spreadsheets/d/e/2PACX-1vQDMXTNOy4m-pD5H6aEJWLbmxUSJ54JIhqdM3u2wAENcSt6kxxyPSUpZ0EFALgEsq4qTSFRVU9CZ4RX/pubhtml?gid=1830428772&single=true
 entries: []
 rounds:
