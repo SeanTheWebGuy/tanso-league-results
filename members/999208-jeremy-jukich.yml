@@ -1,0 +1,7 @@
+name: Jeremy Jukich
+iracing_id: 999208
+class: Elite
+signups:
+  - season: seasons/festive-fun-races-2026.yml
+    status: approved
+    class: Elite
