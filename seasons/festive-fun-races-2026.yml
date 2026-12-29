@@ -7,6 +7,7 @@ name: Festive Fun Races 2026
 car: ""
 single_class: false
 classes: []
+sponsors: []
 entries_file: /entry-lists/eventresult_90914180_0.csv
 entries: []
 rounds:
@@ -18,4 +19,5 @@ rounds:
     date: 2026-12-28
     car: Radical SR8
     results: /results/eventresult-91083194.json
+    video: https://www.youtube.com/watch?v=9bHliNpiaE8&t=1703s
 penalties: []
