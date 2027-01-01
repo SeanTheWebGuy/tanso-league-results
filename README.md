@@ -189,4 +189,4 @@ You can run seasons side by side, e.g. GT3 and a BMW M2 series:
 
 ### iOverlay class file
 
-Each season's **Entries** page has a download link for an iOverlay custom class file, named after the iRacing league number in **League settings** (e.g. `league-11737.csv`). It lists every approved driver's iRacing ID and class, and is rebuilt on every update, so new entries and class changes are included. Single-class seasons don't have one.
+Each season's **Entries** page has a download link for an iOverlay custom class file, named after the iRacing league number in **League settings** (e.g. `league-11737.csv`). It lists every approved driver's iRacing ID and class, and is rebuilt on every update, so new entries and class changes are included. Single-class seasons don't have one. Drivers save it in `%appdata%\iOverlay\playerclass` and restart iOverlay; the steps are on the Entries page.

@@ -240,5 +240,10 @@ header nav a.live .yt-bg { fill: #fff; }
 header nav a.live .yt-fg { fill: var(--red); }
 header nav a.video-link { font-weight: inherit; }
 .card-video { color: #cc0000; }
-.class-file { margin-top: 1rem; }
-.class-file a { color: var(--blue-ink); font-weight: 700; }
+/* iOverlay class file: download and steps, on the Entries page. */
+.class-file { margin-top: 2rem; padding: 1.1rem 1.25rem; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 10px; }
+.class-file h2 { margin-top: 0; }
+.class-file ol { padding-left: 1.4rem; line-height: 1.8; }
+.class-file .note { margin-bottom: 0; }
+.class-file code, .class-file kbd { font-family: ui-monospace, Consolas, monospace; font-size: .9em; padding: .1em .4em; border: 1px solid var(--line); border-radius: 4px; }
+.class-file .download { display: inline-block; padding: .55rem 1rem; background: var(--blue); color: #fff; border-radius: 999px; font-weight: 700; text-decoration: none; }
