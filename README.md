@@ -187,3 +187,6 @@ You can run seasons side by side, e.g. GT3 and a BMW M2 series:
 - **Season broadcast link:** shows as a red **Broadcast** item in the menu, a **Watch the broadcasts on YouTube** button under the headings on the season's pages, and a link on its homepage card.
 - **Past seasons:** finished seasons (every round has results) move off the Seasons page to **Past seasons**, linked at the bottom of it.
 
+### iOverlay class file
+
+Each season's **Entries** page has a download link for an iOverlay custom class file, named after the iRacing league number in **League settings** (e.g. `league-11737.csv`). It lists every approved driver's iRacing ID and class, and is rebuilt on every update, so new entries and class changes are included. Single-class seasons don't have one.

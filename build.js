@@ -19,6 +19,7 @@ import yaml from 'js-yaml';
 import { parseIracingResult } from './lib/iracing.js';
 import { scoreRound, buildStandings, applyCarChangeRule } from './lib/scoring.js';
 import { readEntryCsv, matchClass } from './lib/entries.js';
+import { iOverlayCsv } from './lib/ioverlay.js';
 import { readMembers, resolveEntries, signupFor, isSeason } from './lib/members.js';
 import { orderSeasons, pickCurrentSeason, runningSeasons, ukToday } from './lib/seasons.js';
 import {
@@ -335,10 +336,15 @@ const running = runningSeasons(ordered, today).filter((s) => !s.complete);
 const current = pinned ?? (running.length === 1 ? running[0] : null) ?? pickCurrentSeason(ordered, today);
 write('seasons.html', renderSeasons({ league, seasons: ordered, live: running, today }));
 write('past-seasons.html', renderPastSeasons({ league, seasons: ordered, live: running, today }));
+const leagueId = /^\d+$/.test(String(league.iracing_league_id ?? '').trim()) ? String(league.iracing_league_id).trim() : '';
 for (const { season, entries } of entryPages) {
+  // iOverlay's custom class file, rebuilt from the entries on every update.
+  const classFile = leagueId ? iOverlayCsv(entries, season.classes) : '';
+  if (classFile) write(`${season.id}/league-${leagueId}.csv`, classFile);
   write(`${season.id}/entries.html`, renderEntries({
     league,
     season,
+    classFile: classFile ? `league-${leagueId}.csv` : '',
     drivers: entries.map((e) => ({ name: e.name, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
   }));
 }

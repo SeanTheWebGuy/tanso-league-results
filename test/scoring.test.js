@@ -488,3 +488,16 @@ test('two seasons at once: grouped approvals, a class per season, and single-cla
   assert.equal(a.status, '2 sign-ups awaiting approval: GT3 1, BMW M2 1');
   assert.deepEqual(a.seasons.map((g) => [g.season, g.drivers[0].class]), [['GT3', 'AM'], ['BMW M2', 'Single class season']]);
 });
+
+test('iOverlay class file: ID;class;colour;rank, fastest class highest, no header', async () => {
+  const { iOverlayCsv } = await import('../lib/ioverlay.js');
+  const entries = [
+    { iracing_id: 30, class: 'AM' },
+    { iracing_id: 10, class: 'Elite' },
+    { iracing_id: 20, class: 'PRO' },
+    { iracing_id: null, class: 'PRO' }, // no ID: can't be matched in the sim
+    { iracing_id: 40, class: null },
+  ];
+  assert.equal(iOverlayCsv(entries, ['Elite', 'PRO', 'AM']), '10;Elite;E0141E;3\n20;PRO;28279D;2\n30;AM;4B5563;1\n');
+  assert.equal(iOverlayCsv(entries, []), ''); // single-class season
+});

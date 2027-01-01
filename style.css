@@ -240,3 +240,5 @@ header nav a.live .yt-bg { fill: #fff; }
 header nav a.live .yt-fg { fill: var(--red); }
 header nav a.video-link { font-weight: inherit; }
 .card-video { color: #cc0000; }
+.class-file { margin-top: 1rem; }
+.class-file a { color: var(--blue-ink); font-weight: 700; }

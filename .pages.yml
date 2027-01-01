@@ -301,6 +301,10 @@ content:
         type: string
         required: true
         description: '**Admin page:** [Checks page](https://results.tansoracinggroup.co.uk/checks.html) (anything that needs fixing, e.g. results that couldn''t be read)'
+      - name: iracing_league_id
+        label: iRacing league number
+        type: number
+        description: 'Names the iOverlay class file on each season''s Entries page, e.g. league-11737.csv. Clear it to stop offering the file.'
       - name: current_season
         label: Homepage season
         type: reference
