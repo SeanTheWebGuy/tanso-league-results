@@ -498,6 +498,6 @@ test('iOverlay class file: ID;class;colour;rank, fastest class highest, no heade
     { iracing_id: null, class: 'PRO' }, // no ID: can't be matched in the sim
     { iracing_id: 40, class: null },
   ];
-  assert.equal(iOverlayCsv(entries, ['Elite', 'PRO', 'AM']), '10;Elite;E0141E;3\n20;PRO;28279D;2\n30;AM;4B5563;1\n');
+  assert.equal(iOverlayCsv(entries, ['Elite', 'PRO', 'AM']), '10;Elite;FF3B3B;3\n20;PRO;3B9DFF;2\n30;AM;C8CDD5;1\n');
   assert.equal(iOverlayCsv(entries, []), ''); // single-class season
 });
