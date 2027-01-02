@@ -6,8 +6,9 @@ signups:
   - season: seasons/season-14.yml
     status: approved
     asked_class: AM
+    car_number: '97'
   - season: seasons/festive-fun-races-2026.yml
     status: approved
     class: AM
-awaiting_approval: ""
+awaiting_approval: ''
 class_history: []

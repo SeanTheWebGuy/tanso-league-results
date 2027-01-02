@@ -7,4 +7,5 @@ signups:
   - season: seasons/season-14.yml
     status: approved
     asked_class: PRO
+    car_number: '93'
 awaiting_approval: ''

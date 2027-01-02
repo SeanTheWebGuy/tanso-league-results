@@ -7,4 +7,5 @@ signups:
   - season: seasons/season-14.yml
     status: approved
     asked_class: Elite
+    car_number: '155'
 awaiting_approval: ''

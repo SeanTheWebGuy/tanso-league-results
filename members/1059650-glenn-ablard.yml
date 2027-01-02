@@ -7,5 +7,6 @@ signups:
     status: approved
     class: PRO
     asked_class: PRO
+    car_number: '127'
 awaiting_approval: ''
 class_history: []
