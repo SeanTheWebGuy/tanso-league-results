@@ -66,7 +66,7 @@ Each season has an **Entry list** of the drivers racing that season. Points are 
 
 Each season can read sign-ups from the Google Form's response sheet:
 
-1. In the response sheet, use a tab that shows **only** name, iRacing ID and class (never email addresses: a published tab can be seen by anyone with the link).
+1. In the response sheet, use a tab that shows **only** name, iRacing ID, class and, if you like, car number (never email addresses: a published tab can be seen by anyone with the link). Format the car number column as plain text to keep leading zeros. Car numbers appear on the season's Entries page and always follow the sheet, so change them there.
 2. **File → Share → Publish to web**, pick that tab, and copy the link.
 3. Open the season and paste the link into **Google Sheet sign-ups (published link)**. Click **Save**.
 

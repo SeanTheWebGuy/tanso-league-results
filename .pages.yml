@@ -188,7 +188,7 @@ content:
       - name: entries_sheet
         label: Google Sheet sign-ups (published link)
         type: string
-        description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID and class (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour, and each sign-up is added to **League members** as **Awaiting approval** for this season. Approve them there.'
+        description: 'Optional. The link to a Google Sheet tab of sign-ups that shows **only** name, iRacing ID, class and car number (in Google Sheets: **File → Share → Publish to web**, pick that tab). It''s read every hour, and each sign-up is added to **League members** as **Awaiting approval** for this season. Approve them there.'
       - name: entries
         label: Entry list
         description: 'Drivers you''ve **approved** for this season under League members (Season sign-ups) are entered automatically and don''t need adding here. Use this list only for extra drivers, or to give someone a different class for this season. You can also upload a file above.'
@@ -518,6 +518,10 @@ content:
             description: From the sign-up form, for reference.
             options:
               values: [Elite, PRO, AM]
+          - name: car_number
+            label: Car number
+            type: string
+            description: 'Shown on the Entries page. Filled in from the Google Sheet, leading zeros included. If the driver is in the sheet, change it **there**: the sheet''s number replaces this one.'
       - name: awaiting_approval
         label: Awaiting approval for
         type: string

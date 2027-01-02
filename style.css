@@ -247,3 +247,8 @@ header nav a.video-link { font-weight: inherit; }
 .class-file .note { margin-bottom: 0; }
 .class-file code, .class-file kbd { font-family: ui-monospace, Consolas, monospace; font-size: .9em; padding: .1em .4em; border: 1px solid var(--line); border-radius: 4px; }
 .class-file .download { display: inline-block; padding: .55rem 1rem; background: var(--blue); color: #fff; border-radius: 999px; font-weight: 700; text-decoration: none; }
+/* Entries on a phone: fit the car number and iRating without scrolling sideways. */
+@media (max-width: 480px) {
+  table.entries th, table.entries td { padding-left: .3rem; padding-right: .3rem; }
+  table.entries th, table.entries td.driver { white-space: normal; min-width: 0; }
+}

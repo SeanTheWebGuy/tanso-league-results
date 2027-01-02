@@ -501,3 +501,23 @@ test('iOverlay class file: ID;class;colour;rank, fastest class highest, no heade
   assert.equal(iOverlayCsv(entries, ['Elite', 'PRO', 'AM']), '10;Elite;FF3B3B;3\n20;PRO;3B9DFF;2\n30;AM;C8CDD5;1\n');
   assert.equal(iOverlayCsv(entries, []), ''); // single-class season
 });
+
+test('car numbers: read from the sheet as text, follow the sheet, and change nothing else', async () => {
+  const { readEntryCsv } = await import('../lib/entries.js');
+  const { planSignups } = await import('../lib/signups.js');
+  const { readMembers, resolveEntries } = await import('../lib/members.js');
+  const csv = 'iRacing name,iRacing customer ID,Which division?,"What car number would you like?\nMore than one option"\nAnn,11,PRO,089\nBob,12,AM,3\nCat,13,AM,"4, 5"\n';
+  const { entries: rows, problems } = readEntryCsv(csv, ['Elite', 'PRO', 'AM']);
+  assert.deepEqual(rows.map((r) => [r.iracing_id, r.number]), [[11, '089'], [12, '3'], [13, undefined]]);
+  assert.equal(problems.length, 1);
+  const s14 = { id: 'season-14', file: 'season-14.yml', name: 'Season 14' };
+  const signup = { season: 'seasons/season-14.yml', status: 'approved', class: 'Elite' };
+  const docs = [{ file: '11-ann.yml', data: { name: 'Ann', iracing_id: 11, class: 'PRO', signups: [signup], awaiting_approval: '' } }];
+  const { writes, numbered } = planSignups({ docs, sheets: [{ season: s14, rows }], seasons: [s14] });
+  const ann = writes.find((w) => w.file === '11-ann.yml').data;
+  assert.deepEqual(ann.signups, [{ ...signup, car_number: '089' }]);
+  assert.equal(numbered.length, 1);
+  const { members } = readMembers([{ ...ann, file: '11-ann.yml' }], ['Elite', 'PRO', 'AM']);
+  assert.equal(resolveEntries({ members, season: s14 }).entries[0].number, '089');
+  assert.equal(planSignups({ docs: writes.map((w) => ({ file: w.file, data: w.data })), sheets: [{ season: s14, rows }], seasons: [s14] }).writes.length, 0);
+});

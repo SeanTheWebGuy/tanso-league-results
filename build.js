@@ -345,7 +345,7 @@ for (const { season, entries } of entryPages) {
     league,
     season,
     classFile: classFile ? `league-${leagueId}.csv` : '',
-    drivers: entries.map((e) => ({ name: e.name, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
+    drivers: entries.map((e) => ({ name: e.name, number: e.number, class: e.class, irating: e.iracing_id ? ratings.get(e.iracing_id)?.irating ?? null : null })),
   }));
 }
 // The homepage is the Seasons page (current season cards, then those coming up), unless

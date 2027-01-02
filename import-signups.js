@@ -4,7 +4,7 @@
 // build; the workflow then commits any new or changed member files.
 //
 // Nothing an admin has set is changed: names, classes and existing sign-ups are left
-// alone. Problems never stop the site publishing; they're reported and skipped.
+// alone, except car numbers, which follow the sheet. Problems never stop the site publishing; they're reported and skipped.
 //
 // Usage: node import-signups.js
 
@@ -80,7 +80,7 @@ const docs = dir('members')
   .map((file) => ({ file, data: load(path.join(ROOT, 'members', file)) }))
   .filter((d) => d.data);
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); // YYYY-MM-DD, UK date
-const { writes, records, created, added, skipped } = planSignups({ docs, sheets, seasons, today });
+const { writes, records, created, added, skipped, numbered } = planSignups({ docs, sheets, seasons, today });
 for (const s of skipped) say(`⚠ ${s}`);
 
 fs.mkdirSync(path.join(ROOT, 'members'), { recursive: true });
@@ -95,6 +95,7 @@ if (!fs.existsSync(approvalsFile) || fs.readFileSync(approvalsFile, 'utf8') !== 
 
 if (created.length) say(`New members awaiting approval: ${created.join(', ')}.`);
 if (added.length) say(`Members signed up for a new season, awaiting approval: ${added.join(', ')}.`);
+if (numbered.length) say(`Car numbers updated from the Google Sheet: ${numbered.join(', ')}.`);
 if (!writes.length) say('No new sign-ups.');
 
 if (process.env.GITHUB_STEP_SUMMARY) {
